@@ -1,0 +1,41 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'screens/home_shell.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Firebase — frontend와 동일 프로젝트·계정 체계.
+  // 배포 전 `flutterfire configure` 실행 후 firebase_options.dart의
+  // DefaultFirebaseOptions.currentPlatform을 options로 지정한다 (frontend 패턴).
+  try {
+    await Firebase.initializeApp();
+  } catch (e) {
+    // 미구성 환경(로컬 스캐폴드)에서도 셸은 뜨게 한다 — 인증 필요 기능은 각 화면이 가드.
+    debugPrint('Firebase init skipped: $e');
+  }
+
+  runApp(const ProviderScope(child: UniverseApp()));
+}
+
+class UniverseApp extends StatelessWidget {
+  const UniverseApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Liv-ay Universe',
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.deepPurple,
+          brightness: Brightness.dark,
+        ),
+        useMaterial3: true,
+      ),
+      home: const HomeShell(),
+    );
+  }
+}
