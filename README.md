@@ -28,7 +28,7 @@ lib/
     home_shell.dart      # 5-섹션 하단 탭 셸
     section_screens.dart # 섹션 플레이스홀더 (Phase 라벨)
   services/
-    api_client.dart      # dio + Firebase ID 토큰 — backend 경유 전용
+    api_client.dart      # dio + Firebase ID 토큰 — backend 경유 전용 (아직 화면에서 미사용)
 test/
   home_shell_test.dart   # 섹션 탭 위젯 테스트
 ```
@@ -36,14 +36,19 @@ test/
 ## 개발 시작
 
 ```bash
-flutter pub get
-flutterfire configure          # firebase_options.dart 생성 (frontend와 동일 Firebase 프로젝트)
+flutter create .               # ① 플랫폼 폴더 생성 — 저장소에 android/ios/web이 없어 지금은 빌드 대상이 없다
+flutter pub get                # ② firebase_crashlytics 포함 의존성 해석 (버전 미검증 — 아래 주의)
+flutterfire configure          # ③ firebase_options.dart 생성 (frontend와 동일 Firebase 프로젝트)
 # 이후 main.dart의 Firebase.initializeApp에 DefaultFirebaseOptions.currentPlatform 지정
 flutter test
 flutter run
 ```
 
 > ⚠️ 본 스캐폴드는 Flutter 툴체인이 없는 환경에서 작성됨 — `flutter analyze/test` 미검증. 첫 로컬 체크아웃에서 위 명령으로 검증할 것.
+>
+> **①이 없으면 `flutter run`이 불가능하다** — 현재 저장소에는 `lib/`·`test/`·`pubspec.yaml`만 있고 플랫폼 폴더가 없다.
+> **②의 `firebase_crashlytics: ^5.0.0`은 해석 미검증** — firebase_core 4.10 계열에 맞춘 추정치다. `pub get`이 거부하면 호환 버전으로 조정할 것.
+> `flutter create .`가 기존 파일을 덮지 않도록 실행 후 `git status`로 확인하고, `lib/main.dart`가 바뀌었으면 되돌릴 것.
 
 ## 미결 (착수 게이트)
 
