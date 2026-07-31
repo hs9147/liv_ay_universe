@@ -47,7 +47,7 @@ flutter run
 > ⚠️ 본 스캐폴드는 Flutter 툴체인이 없는 환경에서 작성됨 — `flutter analyze/test` 미검증. 첫 로컬 체크아웃에서 위 명령으로 검증할 것.
 >
 > **①이 없으면 `flutter run`이 불가능하다** — 현재 저장소에는 `lib/`·`test/`·`pubspec.yaml`만 있고 플랫폼 폴더가 없다.
-> **②의 `firebase_crashlytics: ^5.0.0`은 해석 미검증** — firebase_core 4.10 계열에 맞춘 추정치다. `pub get`이 거부하면 호환 버전으로 조정할 것.
+> **②의 `firebase_crashlytics: 5.2.3`은 pub.dev 제약 확인 후 고정한 값**(이 버전의 firebase_core 제약 = `^4.10.0`, frontend가 잠근 core와 일치). 다만 `pub get` 자체는 이 환경에서 실행하지 못했다.
 > `flutter create .`가 기존 파일을 덮지 않도록 실행 후 `git status`로 확인하고, `lib/main.dart`가 바뀌었으면 되돌릴 것.
 
 ## 미결 (착수 게이트)
