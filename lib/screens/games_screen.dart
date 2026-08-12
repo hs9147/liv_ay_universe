@@ -55,12 +55,107 @@ class GamesScreen extends ConsumerWidget {
                 return ListTile(
                   leading: const Icon(Icons.sports_esports_outlined),
                   title: Text(game.name),
-                  subtitle: Text('v${game.version}'),
+                  subtitle: Text(_ratingLine(game)),
+                  trailing: TextButton(
+                    onPressed: () => _rate(context, ref, game),
+                    child: const Text('평가'),
+                  ),
                 );
               },
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+/// 아직 아무도 안 매긴 것과 낮은 점수는 다르다 — 0으로 그리면 새 게임이 최악점으로 뜬다.
+String _ratingLine(PublicGame game) {
+  final r = game.rating;
+  if (r.isEmpty) return 'v${game.version} · 평가 없음';
+  return 'v${game.version} · 재미 ${r.fun} · 기능 ${r.function} · 난이도 ${r.difficulty} (${r.count}명)';
+}
+
+Future<void> _rate(BuildContext context, WidgetRef ref, PublicGame game) async {
+  final scores = await showModalBottomSheet<Map<String, int>>(
+    context: context,
+    builder: (_) => _RatingSheet(name: game.name),
+  );
+  if (scores == null) return;
+
+  String? failure;
+  try {
+    await submitRating(
+      ref.read(apiClientProvider),
+      game.gameId,
+      fun: scores['fun']!,
+      function: scores['function']!,
+      difficulty: scores['difficulty']!,
+    );
+  } catch (_) {
+    // 작가는 자기 게임에 못 매기고(403), 비공개가 된 게임은 사라진다(404). 어느 쪽이든
+    // 판단은 서버가 했고, 화면은 그 결과를 전할 뿐이다.
+    failure = '평가를 보내지 못했습니다.';
+  }
+  if (!context.mounted) return;
+  if (failure != null) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failure)));
+    return;
+  }
+  ref.invalidate(publicGamesProvider);
+}
+
+/// 세 축을 1~5로 받는다. 총괄이 정한 축 그대로 — 재미·기능·난이도.
+class _RatingSheet extends StatefulWidget {
+  const _RatingSheet({required this.name});
+
+  final String name;
+
+  @override
+  State<_RatingSheet> createState() => _RatingSheetState();
+}
+
+class _RatingSheetState extends State<_RatingSheet> {
+  final _scores = {'fun': 3, 'function': 3, 'difficulty': 3};
+
+  static const _labels = {'fun': '재미', 'function': '기능', 'difficulty': '난이도'};
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(widget.name, style: Theme.of(context).textTheme.titleMedium),
+            for (final axis in _labels.keys)
+              Row(
+                children: [
+                  SizedBox(width: 72, child: Text(_labels[axis]!)),
+                  Expanded(
+                    child: Slider(
+                      value: _scores[axis]!.toDouble(),
+                      min: 1,
+                      max: 5,
+                      divisions: 4,
+                      label: '${_scores[axis]}',
+                      onChanged: (v) => setState(() => _scores[axis] = v.round()),
+                    ),
+                  ),
+                ],
+              ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton(
+                onPressed: () => Navigator.of(context).pop(Map.of(_scores)),
+                child: const Text('보내기'),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -6,18 +6,46 @@ import 'api_client.dart';
 ///
 /// 백엔드가 주는 것은 목록이지 정의가 아니다 — 정의는 게임을 열 때 패키지로 받고,
 /// 그 판정(스키마·참조)은 런타임 Loader가 한다. 여기서는 무엇이 있는지만 안다.
+/// 플레이한 사람들이 매긴 공개 평가. 에디터의 자동 평가는 여기 오지 않는다 —
+/// 그건 작가만 보는 것이고 서버에 저장되지도 않는다.
+///
+/// 아직 아무도 안 매겼으면 count 0에 평균이 전부 null이다. 0점이 아니다.
+class Rating {
+  const Rating({required this.count, this.fun, this.function, this.difficulty});
+
+  final int count;
+  final double? fun;
+  final double? function;
+  final double? difficulty;
+
+  bool get isEmpty => count == 0;
+
+  factory Rating.fromJson(Map<String, dynamic>? json) {
+    if (json == null) return const Rating(count: 0);
+    double? axis(String key) => (json[key] as num?)?.toDouble();
+    return Rating(
+      count: (json['count'] as num?)?.toInt() ?? 0,
+      fun: axis('fun'),
+      function: axis('function'),
+      difficulty: axis('difficulty'),
+    );
+  }
+}
+
 class PublicGame {
   const PublicGame({
     required this.gameId,
     required this.name,
     required this.version,
     this.publishedAt,
+    this.rating = const Rating(count: 0),
   });
 
   final String gameId;
   final String name;
   final int version;
   final DateTime? publishedAt;
+  final Rating rating;
 
   factory PublicGame.fromJson(Map<String, dynamic> json) {
     final published = json['published_at'];
@@ -29,6 +57,7 @@ class PublicGame {
           : json['game_id'] as String,
       version: (json['version'] as num?)?.toInt() ?? 0,
       publishedAt: published is String ? DateTime.tryParse(published) : null,
+      rating: Rating.fromJson(json['rating'] as Map<String, dynamic>?),
     );
   }
 }
@@ -48,3 +77,22 @@ final publicGamesProvider = FutureProvider<List<PublicGame>>((ref) async {
       .map(PublicGame.fromJson)
       .toList(growable: false);
 });
+
+/// 평가를 보내고, 갱신된 집계를 받는다.
+///
+/// 작가는 자기 게임에 못 매기고(403), 비공개 게임에는 아무도 못 매긴다(404) —
+/// 그 판단은 서버가 한다. 여기서 미리 숨기지 않는 것은, 목록에 뜬 게임은 이미
+/// 공개된 게임이고 화면이 서버 규칙을 흉내 내기 시작하면 둘이 갈라지기 때문이다.
+Future<Rating> submitRating(
+  ApiClient client,
+  String gameId, {
+  required int fun,
+  required int function,
+  required int difficulty,
+}) async {
+  final res = await client.putJson(
+    '/api/v1/boardgames/$gameId/rating',
+    {'fun': fun, 'function': function, 'difficulty': difficulty},
+  );
+  return Rating.fromJson(res['aggregate'] as Map<String, dynamic>?);
+}

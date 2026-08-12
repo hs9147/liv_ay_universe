@@ -40,4 +40,9 @@ class ApiClient {
     final res = await _dio.post<Map<String, dynamic>>(path, data: body);
     return res.data ?? const {};
   }
+
+  Future<Map<String, dynamic>> putJson(String path, Object body) async {
+    final res = await _dio.put<Map<String, dynamic>>(path, data: body);
+    return res.data ?? const {};
+  }
 }

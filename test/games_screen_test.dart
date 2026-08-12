@@ -30,18 +30,56 @@ void main() {
     expect(find.text('아직 공개된 게임이 없습니다.'), findsOneWidget);
   });
 
+  testWidgets('평가가 있으면 목록에 공개된다', (tester) async {
+    await tester.pumpWidget(_screen(const [
+      PublicGame(
+        gameId: 'bg_1',
+        name: '우물고누',
+        version: 2,
+        rating: Rating(count: 3, fun: 4.5, function: 4.0, difficulty: 2.0),
+      ),
+    ]));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('재미 4.5'), findsOneWidget);
+    expect(find.textContaining('3명'), findsOneWidget);
+  });
+
+  testWidgets('아무도 안 매긴 게임을 0점으로 그리지 않는다', (tester) async {
+    await tester.pumpWidget(_screen(const [PublicGame(gameId: 'bg_1', name: '새 게임', version: 1)]));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('평가 없음'), findsOneWidget);
+    expect(find.textContaining('재미'), findsNothing);
+  });
+
   test('백엔드 목록 행을 읽는다', () {
     final game = PublicGame.fromJson(const {
       'game_id': 'bg_1a2b',
       'name': '우물고누',
       'version': 3,
       'published_at': '2026-08-12T00:00:00Z',
+      'rating': {'count': 2, 'fun': 4.5, 'function': 3.0, 'difficulty': 2.5},
     });
 
     expect(game.gameId, 'bg_1a2b');
     expect(game.name, '우물고누');
     expect(game.version, 3);
     expect(game.publishedAt, DateTime.utc(2026, 8, 12));
+    expect(game.rating.count, 2);
+    expect(game.rating.fun, 4.5);
+  });
+
+  test('평가가 없는 행은 0점이 아니라 빈 평가다', () {
+    final game = PublicGame.fromJson(const {
+      'game_id': 'bg_1',
+      'name': '새 게임',
+      'version': 1,
+      'rating': {'count': 0, 'fun': null, 'function': null, 'difficulty': null},
+    });
+
+    expect(game.rating.isEmpty, isTrue);
+    expect(game.rating.fun, isNull);
   });
 
   test('이름이 비어 있어도 목록에서 사라지지 않는다', () {
