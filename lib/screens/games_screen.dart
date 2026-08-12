@@ -70,10 +70,12 @@ class GamesScreen extends ConsumerWidget {
   }
 }
 
-/// 아직 아무도 안 매긴 것과 낮은 점수는 다르다 — 0으로 그리면 새 게임이 최악점으로 뜬다.
+/// 세 상태를 각각 다르게 말한다. 안 매긴 게임을 0점으로 그리면 새 게임이 최악점으로
+/// 뜨고, 공개 전 게임에 아무 말도 안 하면 매길 이유가 생기지 않는다.
 String _ratingLine(PublicGame game) {
   final r = game.rating;
   if (r.isEmpty) return 'v${game.version} · 평가 없음';
+  if (!r.isPublic) return 'v${game.version} · 평가 ${r.count}명 · ${r.remaining}명 더 모이면 공개';
   return 'v${game.version} · 재미 ${r.fun} · 기능 ${r.function} · 난이도 ${r.difficulty} (${r.count}명)';
 }
 

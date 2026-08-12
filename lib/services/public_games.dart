@@ -9,22 +9,42 @@ import 'api_client.dart';
 /// 플레이한 사람들이 매긴 공개 평가. 에디터의 자동 평가는 여기 오지 않는다 —
 /// 그건 작가만 보는 것이고 서버에 저장되지도 않는다.
 ///
-/// 아직 아무도 안 매겼으면 count 0에 평균이 전부 null이다. 0점이 아니다.
+/// 상태가 셋이고 셋 다 다르다:
+/// - 아무도 안 매김(count 0)
+/// - 매긴 사람은 있지만 아직 최소 인원에 못 미침 — 인원수만 오고 평균은 null
+/// - 공개 — 평균이 온다
+///
+/// 최소 인원은 서버가 `min_count`로 같이 보낸다. 여기 상수로 베껴 두면 서버가 바꿔도
+/// 화면은 옛 숫자를 말한다.
 class Rating {
-  const Rating({required this.count, this.fun, this.function, this.difficulty});
+  const Rating({
+    required this.count,
+    required this.minCount,
+    this.fun,
+    this.function,
+    this.difficulty,
+  });
 
   final int count;
+  final int minCount;
   final double? fun;
   final double? function;
   final double? difficulty;
 
   bool get isEmpty => count == 0;
 
+  /// 평균이 왔는가. 0점과 "아직 공개 전"을 가르는 것이 이 한 줄이다.
+  bool get isPublic => fun != null;
+
+  /// 공개까지 남은 인원.
+  int get remaining => (minCount - count).clamp(0, minCount);
+
   factory Rating.fromJson(Map<String, dynamic>? json) {
-    if (json == null) return const Rating(count: 0);
+    if (json == null) return const Rating(count: 0, minCount: 0);
     double? axis(String key) => (json[key] as num?)?.toDouble();
     return Rating(
       count: (json['count'] as num?)?.toInt() ?? 0,
+      minCount: (json['min_count'] as num?)?.toInt() ?? 0,
       fun: axis('fun'),
       function: axis('function'),
       difficulty: axis('difficulty'),
@@ -38,7 +58,7 @@ class PublicGame {
     required this.name,
     required this.version,
     this.publishedAt,
-    this.rating = const Rating(count: 0),
+    this.rating = const Rating(count: 0, minCount: 0),
   });
 
   final String gameId;
