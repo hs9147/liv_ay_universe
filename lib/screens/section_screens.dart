@@ -69,20 +69,6 @@ class ReelsScreen extends StatelessWidget {
       );
 }
 
-/// 게임 (VN 제외 — VN은 frontend 앱). Unity as a Library 네이티브 임베드,
-/// native 앱과 동일 성능 (결정 26). Phase 3.
-class GamesScreen extends StatelessWidget {
-  const GamesScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) => const _SectionPlaceholder(
-        title: 'Games',
-        description: '게임 (Unity 네이티브 임베드 · VN 제외)',
-        phase: 'Phase 3',
-        icon: Icons.sports_esports_outlined,
-      );
-}
-
 /// 작가 페이지 · 작품 페이지. 공식/팬 2차 창작 출처 명시 (결정 22). 상시.
 class CommunityScreen extends StatelessWidget {
   const CommunityScreen({super.key});

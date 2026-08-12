@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'games_screen.dart';
 import 'section_screens.dart';
 
 /// 5개 섹션 하단 탭 셸 (universe/monetization §1 — 총괄 확정 2026-07).

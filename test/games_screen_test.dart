@@ -1,0 +1,51 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:liv_ay_universe/screens/games_screen.dart';
+import 'package:liv_ay_universe/services/public_games.dart';
+
+Widget _screen(List<PublicGame> games) => ProviderScope(
+      overrides: [publicGamesProvider.overrideWith((ref) async => games)],
+      child: const MaterialApp(home: Scaffold(body: GamesScreen())),
+    );
+
+void main() {
+  testWidgets('공개된 게임이 목록에 뜬다', (tester) async {
+    await tester.pumpWidget(_screen(const [
+      PublicGame(gameId: 'bg_1', name: '우물고누', version: 2),
+      PublicGame(gameId: 'bg_2', name: '장기', version: 1),
+    ]));
+    await tester.pumpAndSettle();
+
+    expect(find.text('우물고누'), findsOneWidget);
+    expect(find.text('v2'), findsOneWidget);
+    expect(find.text('장기'), findsOneWidget);
+  });
+
+  testWidgets('공개된 게임이 없는 것은 정상 상태다', (tester) async {
+    // 작업은 비공개가 기본이고 발행만으로는 오지 않으므로, 빈 목록이 오류로 보이면 안 된다.
+    await tester.pumpWidget(_screen(const []));
+    await tester.pumpAndSettle();
+
+    expect(find.text('아직 공개된 게임이 없습니다.'), findsOneWidget);
+  });
+
+  test('백엔드 목록 행을 읽는다', () {
+    final game = PublicGame.fromJson(const {
+      'game_id': 'bg_1a2b',
+      'name': '우물고누',
+      'version': 3,
+      'published_at': '2026-08-12T00:00:00Z',
+    });
+
+    expect(game.gameId, 'bg_1a2b');
+    expect(game.name, '우물고누');
+    expect(game.version, 3);
+    expect(game.publishedAt, DateTime.utc(2026, 8, 12));
+  });
+
+  test('이름이 비어 있어도 목록에서 사라지지 않는다', () {
+    final game = PublicGame.fromJson(const {'game_id': 'bg_1a2b', 'name': '  ', 'version': 1});
+    expect(game.name, 'bg_1a2b');
+  });
+}
