@@ -82,16 +82,22 @@ class PublicGame {
   }
 }
 
-/// app-api 루트. 배포마다 다르므로 빌드 시 주입한다:
-///   flutter run --dart-define=LIVAY_API_BASE_URL=https://<host>
-const apiBaseUrl = String.fromEnvironment('LIVAY_API_BASE_URL');
+/// universe-api(⑤ `liv-ay-universe-api`) 루트. 배포마다 다르므로 빌드 시 주입한다:
+///   flutter run --dart-define=LIVAY_UNIVERSE_API_URL=https://<host>
+///
+/// 열람 계열(게임 목록·패키지·평가, 이후 books/reels/community)이 전부 여기다.
+/// **상점·지갑은 여기가 아니라 app-api를 직접 부른다** — 재화에 네트워크 경계를 넣지
+/// 않는다는 결정이고(분산 체제 v1.0 §1.3), 그 클라이언트는 shop 섹션을 지을 때
+/// 두 번째 provider로 추가한다. 부르는 곳이 생기기 전에 미리 만들지 않는다.
+const universeApiBaseUrl = String.fromEnvironment('LIVAY_UNIVERSE_API_URL');
 
-final apiClientProvider = Provider<ApiClient>((ref) => ApiClient(baseUrl: apiBaseUrl));
+final universeApiProvider =
+    Provider<ApiClient>((ref) => ApiClient(baseUrl: universeApiBaseUrl));
 
 /// 공개로 전환된 작업만 여기 있다. 발행했더라도 비공개면 나오지 않는다 —
 /// 그게 기본값이므로 빈 목록은 정상 상태다.
 final publicGamesProvider = FutureProvider<List<PublicGame>>((ref) async {
-  final rows = await ref.read(apiClientProvider).getList('/api/v1/boardgames');
+  final rows = await ref.read(universeApiProvider).getList('/api/v1/boardgames');
   return rows
       .cast<Map<String, dynamic>>()
       .map(PublicGame.fromJson)

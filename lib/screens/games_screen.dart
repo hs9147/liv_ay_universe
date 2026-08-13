@@ -89,7 +89,7 @@ Future<void> _rate(BuildContext context, WidgetRef ref, PublicGame game) async {
   String? failure;
   try {
     await submitRating(
-      ref.read(apiClientProvider),
+      ref.read(universeApiProvider),
       game.gameId,
       fun: scores['fun']!,
       function: scores['function']!,
