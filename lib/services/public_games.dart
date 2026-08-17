@@ -57,6 +57,7 @@ class PublicGame {
     required this.gameId,
     required this.name,
     required this.version,
+    this.ownerUid = '',
     this.publishedAt,
     this.rating = const Rating(count: 0, minCount: 0),
   });
@@ -64,6 +65,10 @@ class PublicGame {
   final String gameId;
   final String name;
   final int version;
+
+  /// 만든 사람. community 작가 페이지로 넘어가는 유일한 진입점이다 — 목록에서
+  /// 작가를 알 수 있는 자리가 여기뿐이다.
+  final String ownerUid;
   final DateTime? publishedAt;
   final Rating rating;
 
@@ -76,6 +81,7 @@ class PublicGame {
           ? json['name'] as String
           : json['game_id'] as String,
       version: (json['version'] as num?)?.toInt() ?? 0,
+      ownerUid: (json['owner_uid'] as String?) ?? '',
       publishedAt: published is String ? DateTime.tryParse(published) : null,
       rating: Rating.fromJson(json['rating'] as Map<String, dynamic>?),
     );

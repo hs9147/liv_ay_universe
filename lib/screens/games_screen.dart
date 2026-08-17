@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../services/public_games.dart';
+import 'author_screen.dart';
 
 /// 게임 (VN 제외 — VN은 frontend 앱). Studio에서 작가가 공개로 전환한 보드게임이
 /// 여기 뜬다. 작업은 비공개가 기본이고, 발행만으로는 오지 않는다.
@@ -56,6 +57,13 @@ class GamesScreen extends ConsumerWidget {
                   leading: const Icon(Icons.sports_esports_outlined),
                   title: Text(game.name),
                   subtitle: Text(_ratingLine(game)),
+                  // 만든 사람을 눌러 작가 페이지로. community 탭에는 아직 랜딩 목록이
+                  // 없어서, 지금 작가 페이지에 닿는 길은 여기뿐이다.
+                  onTap: game.ownerUid.isEmpty
+                      ? null
+                      : () => Navigator.of(context).push(MaterialPageRoute(
+                            builder: (_) => AuthorScreen(authorUid: game.ownerUid),
+                          )),
                   trailing: TextButton(
                     onPressed: () => _rate(context, ref, game),
                     child: const Text('평가'),
