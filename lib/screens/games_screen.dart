@@ -1,9 +1,11 @@
 import 'package:dio/dio.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../services/public_games.dart';
 import 'author_screen.dart';
+import 'sign_in_screen.dart';
 
 /// 게임 (VN 제외 — VN은 frontend 앱). Studio에서 작가가 공개로 전환한 보드게임이
 /// 여기 뜬다. 작업은 비공개가 기본이고, 발행만으로는 오지 않는다.
@@ -89,6 +91,16 @@ String _ratingLine(PublicGame game) {
 }
 
 Future<void> _rate(BuildContext context, WidgetRef ref, PublicGame game) async {
+  // 목록은 로그인 없이 읽히지만 평가는 아니다 — 신원이 규칙의 일부다(결정 29·30).
+  // 점수를 다 매기게 한 뒤에 거절하지 않도록 여기서 먼저 보낸다. 서버 규칙을 흉내 내는
+  // 것이 아니라 **토큰이 있는지**를 보는 것이고, 누가 매길 수 있는지는 여전히 서버가
+  // 정한다(아래 401/422 처리가 그 자리다).
+  if (FirebaseAuth.instance.currentUser == null) {
+    final signedIn = await Navigator.of(context).push<bool>(
+        MaterialPageRoute(builder: (_) => const SignInScreen()));
+    if (signedIn != true || !context.mounted) return;
+  }
+
   final scores = await showModalBottomSheet<Map<String, int>>(
     context: context,
     builder: (_) => _RatingSheet(name: game.name),
@@ -108,14 +120,11 @@ Future<void> _rate(BuildContext context, WidgetRef ref, PublicGame game) async {
     // 작가는 자기 게임에 못 매기고(403), 비공개가 된 게임은 사라진다(404). 어느 쪽이든
     // 판단은 서버가 했고, 화면은 그 결과를 전할 뿐이다.
     //
-    // 목록은 로그인 없이 읽히지만 평가는 아니다 — 한 사람당 한 번, 작가는 자기 게임
-    // 제외(결정 29·30)라 신원이 규칙의 일부다. 토큰이 없으면 서버가 401/422로 답하고,
-    // 그때만 이유를 바꿔 말한다. **이 앱에는 아직 로그인 화면이 없어서** 지금 이
-    // 안내는 막다른 길이지만, 이유를 뭉개는 것보다는 낫다. 로그인이 붙으면 여기가
-    // 그 화면으로 보내는 자리다.
+    // 위에서 로그인을 확인하고 왔는데도 401/422가 오는 경우가 있다 — 토큰이 만료됐거나
+    // 다른 기기에서 로그아웃된 것이다. 그때는 이유를 바꿔 말한다.
     final status = e.response?.statusCode;
     failure = (status == 401 || status == 422)
-        ? '평가하려면 로그인이 필요합니다.'
+        ? '로그인이 만료되었습니다. 다시 로그인해 주세요.'
         : '평가를 보내지 못했습니다.';
   } catch (_) {
     failure = '평가를 보내지 못했습니다.';

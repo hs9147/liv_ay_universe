@@ -21,6 +21,11 @@ dependencies:
   firebase_crashlytics: 5.2.3
   flutter_riverpod: ^3.3.1
   cached_network_image: ^3.4.1
+  # 로그인 — frontend auth_screen.dart와 동일 제공자·동일 버전.
+  # crypto는 Apple 로그인 nonce 해시에만 쓴다.
+  google_sign_in: ^7.2.0
+  sign_in_with_apple: ^8.0.0
+  crypto: ^3.0.7
 
 dev_dependencies:
   flutter_test:
