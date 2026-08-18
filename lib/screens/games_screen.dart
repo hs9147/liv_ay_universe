@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -103,9 +104,20 @@ Future<void> _rate(BuildContext context, WidgetRef ref, PublicGame game) async {
       function: scores['function']!,
       difficulty: scores['difficulty']!,
     );
-  } catch (_) {
+  } on DioException catch (e) {
     // 작가는 자기 게임에 못 매기고(403), 비공개가 된 게임은 사라진다(404). 어느 쪽이든
     // 판단은 서버가 했고, 화면은 그 결과를 전할 뿐이다.
+    //
+    // 목록은 로그인 없이 읽히지만 평가는 아니다 — 한 사람당 한 번, 작가는 자기 게임
+    // 제외(결정 29·30)라 신원이 규칙의 일부다. 토큰이 없으면 서버가 401/422로 답하고,
+    // 그때만 이유를 바꿔 말한다. **이 앱에는 아직 로그인 화면이 없어서** 지금 이
+    // 안내는 막다른 길이지만, 이유를 뭉개는 것보다는 낫다. 로그인이 붙으면 여기가
+    // 그 화면으로 보내는 자리다.
+    final status = e.response?.statusCode;
+    failure = (status == 401 || status == 422)
+        ? '평가하려면 로그인이 필요합니다.'
+        : '평가를 보내지 못했습니다.';
+  } catch (_) {
     failure = '평가를 보내지 못했습니다.';
   }
   if (!context.mounted) return;
