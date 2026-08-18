@@ -2,14 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liv_ay_universe/screens/author_screen.dart';
+import 'package:liv_ay_universe/screens/work_screen.dart';
 import 'package:liv_ay_universe/services/community.dart';
 import 'package:liv_ay_universe/services/public_games.dart';
 
-Widget _screen(AuthorPage page) => ProviderScope(
+Widget _screen(AuthorPage page, {WorkPage? work}) => ProviderScope(
       overrides: [
         authorPageProvider('a1').overrideWith((ref) async => page),
+        if (work != null)
+          workPageProvider(work.work.contentId)
+              .overrideWith((ref) async => work),
       ],
       child: const MaterialApp(home: AuthorScreen(authorUid: 'a1')),
+    );
+
+Widget _workScreen(WorkPage page) => ProviderScope(
+      overrides: [
+        workPageProvider('c1').overrideWith((ref) async => page),
+      ],
+      child: const MaterialApp(home: WorkScreen(contentId: 'c1')),
     );
 
 void main() {
@@ -92,6 +103,99 @@ void main() {
   test('제목이 비어도 목록에서 사라지지 않는다', () {
     final work = CommunityWork.fromJson(const {'content_id': 'c1', 'title': '  '});
     expect(work.title, 'c1');
+  });
+
+  testWidgets('작품을 누르면 작품 페이지로 간다', (tester) async {
+    await tester.pumpWidget(_screen(
+      const AuthorPage(
+        authorUid: 'a1',
+        works: [CommunityWork(contentId: 'c1', title: '달빛 아래')],
+      ),
+      work: const WorkPage(
+        work: CommunityWork(contentId: 'c1', title: '달빛 아래', synopsis: '어느 밤'),
+        era: '현대',
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('달빛 아래'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('어느 밤'), findsOneWidget);
+    expect(find.text('현대'), findsOneWidget);
+  });
+
+  testWidgets('작품 페이지는 읽는 사람에게 필요한 것을 보인다', (tester) async {
+    await tester.pumpWidget(_workScreen(const WorkPage(
+      work: CommunityWork(
+        contentId: 'c1',
+        title: '달빛 아래',
+        synopsis: '어느 밤의 이야기',
+        authorNickname: '달빛작가',
+        avgRating: 4.2,
+        ratingCount: 11,
+      ),
+      era: '현대',
+      backgroundDescription: '골목',
+    )));
+    await tester.pumpAndSettle();
+
+    expect(find.text('어느 밤의 이야기'), findsOneWidget);
+    expect(find.textContaining('달빛작가'), findsOneWidget);
+    expect(find.textContaining('★ 4.2 (11명)'), findsOneWidget);
+    expect(find.text('현대'), findsOneWidget);
+    expect(find.text('골목'), findsOneWidget);
+  });
+
+  testWidgets('작가가 안 적은 항목은 제목만 남기지 않는다', (tester) async {
+    await tester.pumpWidget(_workScreen(const WorkPage(
+      work: CommunityWork(contentId: 'c1', title: '달빛 아래'),
+    )));
+    await tester.pumpAndSettle();
+
+    expect(find.text('시대'), findsNothing);
+    expect(find.text('배경'), findsNothing);
+    expect(find.textContaining('평가 없음'), findsOneWidget);
+  });
+
+  testWidgets('작품 페이지에 게임 페이로드가 그려지지 않는다', (tester) async {
+    // 서버가 `contents_public`만 읽으므로 오지 않지만, 섞여 와도 화면에 닿지 않는
+    // 것까지 못을 박는다 — 필드를 하나 더 그리는 순간 이 검사가 깨진다.
+    final page = WorkPage.fromJson(const {
+      'content_id': 'c1',
+      'title': '달빛 아래',
+      'era': '현대',
+      'context': '비밀 설정문',
+      'characters': [{'name': '리나'}],
+      'events': [{'id': 'e1'}],
+    });
+    await tester.pumpWidget(_workScreen(page));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('비밀 설정문'), findsNothing);
+    expect(find.textContaining('리나'), findsNothing);
+  });
+
+  test('작품 페이지는 목록 항목과 같은 투영을 읽는다', () {
+    // 겹치는 키를 두 번 해석하지 않는다 — 시대·배경만 더 읽는다 (결정 32의 클라이언트판).
+    final page = WorkPage.fromJson(const {
+      'content_id': 'c1',
+      'title': '달빛 아래',
+      'author_uid': 'a1',
+      'author_nickname': '달빛작가',
+      'avg_rating': 4.2,
+      'rating_count': 11,
+      'era': '현대',
+      'background_description': '골목',
+      'origin': {'kind': 'fan', 'source_content_id': 'c0'},
+    });
+
+    expect(page.work.authorUid, 'a1');
+    expect(page.work.authorNickname, '달빛작가');
+    expect(page.work.ratingLabel, '★ 4.2 (11명)');
+    expect(page.work.isFanWork, isTrue);
+    expect(page.era, '현대');
+    expect(page.backgroundDescription, '골목');
   });
 
   test('게임 목록이 만든 사람을 읽는다 — 작가 페이지로 가는 유일한 진입점', () {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../services/community.dart';
+import 'work_screen.dart';
 
 /// 작가 페이지 — 그 작가가 공개한 작품들 (결정 21).
 ///
@@ -56,6 +57,9 @@ class AuthorScreen extends ConsumerWidget {
                       ),
                 title: Text(work.title),
                 subtitle: Text(_workLine(work)),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => WorkScreen(contentId: work.contentId),
+                )),
               );
             },
           );
@@ -65,14 +69,11 @@ class AuthorScreen extends ConsumerWidget {
   }
 }
 
-/// 평가가 없는 작품을 0점으로 그리지 않는다 — games 목록과 같은 판단이다.
-/// 2차 창작은 출처를 명시한다 (결정 22).
+/// 2차 창작은 출처를 명시한다 (결정 22). 평가 문장은 작품 페이지와 같은 것을 쓴다.
 String _workLine(CommunityWork work) {
   final parts = <String>[];
   if (work.isFanWork) parts.add('2차 창작');
-  parts.add(work.ratingCount == 0
-      ? '평가 없음'
-      : '★ ${work.avgRating} (${work.ratingCount}명)');
+  parts.add(work.ratingLabel);
   if (work.synopsis.isNotEmpty) parts.add(work.synopsis);
   return parts.join(' · ');
 }

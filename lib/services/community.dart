@@ -12,6 +12,7 @@ class CommunityWork {
     required this.title,
     this.synopsis = '',
     this.thumbnailUrl,
+    this.authorUid = '',
     this.authorNickname = '',
     this.avgRating = 0,
     this.ratingCount = 0,
@@ -22,6 +23,7 @@ class CommunityWork {
   final String title;
   final String synopsis;
   final String? thumbnailUrl;
+  final String authorUid;
   final String authorNickname;
   final double avgRating;
   final int ratingCount;
@@ -32,6 +34,11 @@ class CommunityWork {
 
   bool get isFanWork => origin?['kind'] == 'fan';
 
+  /// 평가가 없는 작품을 0점으로 그리지 않는다 — 새 작품이 최악점으로 뜨는 것을 막는다.
+  /// 목록과 작품 페이지가 같은 문장을 쓰도록 여기 한 벌만 둔다.
+  String get ratingLabel =>
+      ratingCount == 0 ? '평가 없음' : '★ $avgRating (${ratingCount}명)';
+
   factory CommunityWork.fromJson(Map<String, dynamic> json) => CommunityWork(
         contentId: json['content_id'] as String,
         // 제목이 비어도 목록에서 사라지는 것보다 id라도 보이는 편이 낫다.
@@ -40,6 +47,7 @@ class CommunityWork {
             : json['content_id'] as String,
         synopsis: (json['synopsis'] as String?) ?? '',
         thumbnailUrl: json['thumbnail_url'] as String?,
+        authorUid: (json['author_uid'] as String?) ?? '',
         authorNickname: (json['author_nickname'] as String?) ?? '',
         avgRating: (json['avg_rating'] as num?)?.toDouble() ?? 0,
         ratingCount: (json['rating_count'] as num?)?.toInt() ?? 0,
@@ -78,4 +86,38 @@ final authorPageProvider =
       .read(universeApiProvider)
       .getJson('/api/v1/community/authors/$authorUid');
   return AuthorPage.fromJson(res);
+});
+
+/// 작품 페이지. 서버가 주는 것은 **작가 페이지의 목록 항목과 같은 투영에 시대·배경이
+/// 더 붙은 것**이라, 겹치는 부분은 `CommunityWork.fromJson`이 그대로 읽는다 —
+/// 같은 키를 두 번 해석하면 그게 결정 32가 막는 상태의 클라이언트판이다.
+///
+/// 게임 페이로드는 여기에도 없다. 서버가 `contents_public`만 읽으므로 담을 것이
+/// 오지 않는다.
+class WorkPage {
+  const WorkPage({
+    required this.work,
+    this.era = '',
+    this.backgroundDescription = '',
+  });
+
+  final CommunityWork work;
+  final String era;
+  final String backgroundDescription;
+
+  factory WorkPage.fromJson(Map<String, dynamic> json) => WorkPage(
+        work: CommunityWork.fromJson(json),
+        era: (json['era'] as String?) ?? '',
+        backgroundDescription: (json['background_description'] as String?) ?? '',
+      );
+}
+
+/// 공개되지 않은 작품은 서버가 404로 답한다 — 존재를 확인시켜 주지 않는다. 화면은
+/// 그 404를 "불러오지 못했습니다"로 받고, 그 이상 캐묻지 않는다.
+final workPageProvider =
+    FutureProvider.family<WorkPage, String>((ref, contentId) async {
+  final res = await ref
+      .read(universeApiProvider)
+      .getJson('/api/v1/community/works/$contentId');
+  return WorkPage.fromJson(res);
 });

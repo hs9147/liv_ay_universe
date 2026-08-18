@@ -1,0 +1,100 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../services/community.dart';
+
+/// 작품 페이지 — 읽는 사람이 보는 면 (결정 21).
+///
+/// **읽기 시작하는 자리가 아니다.** VN 본편은 frontend 앱이 열고, universe는 열람
+/// 표면만 갖는다. 여기에 "읽기" 버튼을 두면 이 앱에 없는 런타임을 약속하게 된다 —
+/// games 목록이 실행 대신 한 줄로 상태를 말하는 것과 같은 판단이다.
+///
+/// 작가 이름을 눌러 작가 페이지로 되돌아가는 길은 두지 않았다. 작가 → 작품 → 작가로
+/// 스택이 무한히 쌓이고, 여기 오는 길 자체가 작가 페이지뿐이라 뒤로 가면 그만이다.
+class WorkScreen extends ConsumerWidget {
+  const WorkScreen({super.key, required this.contentId});
+
+  final String contentId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final page = ref.watch(workPageProvider(contentId));
+
+    return Scaffold(
+      appBar: AppBar(title: Text(page.valueOrNull?.work.title ?? '작품')),
+      body: page.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        // 공개가 아닌 작품은 서버가 404로 답한다. 화면은 그것을 "없다"고도
+        // "비공개다"라고도 말하지 않는다 — 둘을 가르는 순간 존재가 새어 나간다.
+        error: (e, _) => Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Text('작품을 불러오지 못했습니다.'),
+              TextButton(
+                onPressed: () => ref.invalidate(workPageProvider(contentId)),
+                child: const Text('다시 시도'),
+              ),
+            ],
+          ),
+        ),
+        data: (data) => _Body(page: data),
+      ),
+    );
+  }
+}
+
+class _Body extends StatelessWidget {
+  const _Body({required this.page});
+
+  final WorkPage page;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final work = page.work;
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        if (work.thumbnailUrl != null)
+          Image.network(
+            work.thumbnailUrl!,
+            height: 180,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+          ),
+        const SizedBox(height: 12),
+        Text(work.title, style: theme.textTheme.headlineSmall),
+        const SizedBox(height: 4),
+        Text(_byline(work), style: theme.textTheme.bodySmall),
+        if (work.synopsis.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Text(work.synopsis, style: theme.textTheme.bodyMedium),
+        ],
+        // 시대·배경은 작가가 안 적을 수 있다. 빈 제목만 남기지 않는다.
+        if (page.era.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          Text('시대', style: theme.textTheme.titleSmall),
+          const SizedBox(height: 4),
+          Text(page.era, style: theme.textTheme.bodyMedium),
+        ],
+        if (page.backgroundDescription.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          Text('배경', style: theme.textTheme.titleSmall),
+          const SizedBox(height: 4),
+          Text(page.backgroundDescription, style: theme.textTheme.bodyMedium),
+        ],
+      ],
+    );
+  }
+}
+
+/// 작가 이름 · 2차 창작 여부(결정 22) · 평가. 목록과 같은 평가 문장을 쓴다.
+String _byline(CommunityWork work) {
+  final parts = <String>[];
+  if (work.authorNickname.isNotEmpty) parts.add(work.authorNickname);
+  if (work.isFanWork) parts.add('2차 창작');
+  parts.add(work.ratingLabel);
+  return parts.join(' · ');
+}
