@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../services/auth.dart';
 import '../services/public_games.dart';
 import 'author_screen.dart';
 import 'sign_in_screen.dart';
@@ -95,7 +95,7 @@ Future<void> _rate(BuildContext context, WidgetRef ref, PublicGame game) async {
   // 점수를 다 매기게 한 뒤에 거절하지 않도록 여기서 먼저 보낸다. 서버 규칙을 흉내 내는
   // 것이 아니라 **토큰이 있는지**를 보는 것이고, 누가 매길 수 있는지는 여전히 서버가
   // 정한다(아래 401/422 처리가 그 자리다).
-  if (FirebaseAuth.instance.currentUser == null) {
+  if (ref.read(authUserProvider).valueOrNull == null) {
     final signedIn = await Navigator.of(context).push<bool>(
         MaterialPageRoute(builder: (_) => const SignInScreen()));
     if (signedIn != true || !context.mounted) return;

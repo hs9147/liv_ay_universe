@@ -1,19 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../services/auth.dart';
 import 'games_screen.dart';
 import 'section_screens.dart';
+import 'sign_in_screen.dart';
 
 /// 5개 섹션 하단 탭 셸 (universe/monetization §1 — 총괄 확정 2026-07).
 /// books(전자책·웹툰·코믹스) · reels(애니화·실사화) · games(VN 제외, Unity as a
 /// Library 네이티브 임베드 — 결정 26) · community(작가/작품 페이지) · shop(굿즈·경매).
-class HomeShell extends StatefulWidget {
+///
+/// 상단에 계정 버튼 하나를 둔다. 둘러보기는 로그인 없이 되므로(결정 33) 이 앱에서
+/// 계정이 보이는 자리는 여기뿐이고, **로그인한 사람이 나갈 자리도 여기뿐이다.**
+class HomeShell extends ConsumerStatefulWidget {
   const HomeShell({super.key});
 
   @override
-  State<HomeShell> createState() => _HomeShellState();
+  ConsumerState<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> {
+class _HomeShellState extends ConsumerState<HomeShell> {
   int _index = 0;
 
   static const _screens = <Widget>[
@@ -24,9 +30,53 @@ class _HomeShellState extends State<HomeShell> {
     ShopScreen(),
   ];
 
+  Future<void> _account() async {
+    final user = ref.read(authUserProvider).valueOrNull;
+    if (user == null) {
+      await Navigator.of(context)
+          .push<bool>(MaterialPageRoute(builder: (_) => const SignInScreen()));
+      return;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        // 로그인한 계정을 보여 준다 — 어느 계정에서 나가는지 모르고 누르게 하지 않는다.
+        content: Text('${user.email ?? '로그인한 계정'}에서 로그아웃할까요?'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('취소')),
+          TextButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: const Text('로그아웃')),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    await signOut();
+    if (!mounted) return;
+    // 목록은 로그인 없이도 읽히므로 다시 불러올 것이 없다. 나갔다는 사실만 말한다.
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('로그아웃했습니다.')));
+  }
+
   @override
   Widget build(BuildContext context) {
+    final signedIn = ref.watch(authUserProvider).valueOrNull != null;
+
     return Scaffold(
+      appBar: AppBar(
+        title: const Text('Liv-ay'),
+        actions: [
+          IconButton(
+            onPressed: _account,
+            tooltip: signedIn ? '로그아웃' : '로그인',
+            icon: Icon(signedIn ? Icons.logout : Icons.login),
+          ),
+        ],
+      ),
       body: IndexedStack(index: _index, children: _screens),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
