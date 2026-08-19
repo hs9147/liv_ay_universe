@@ -116,4 +116,31 @@ void main() {
     final game = PublicGame.fromJson(const {'game_id': 'bg_1a2b', 'name': '  ', 'version': 1});
     expect(game.name, 'bg_1a2b');
   });
+
+  test('한 번도 안 매긴 게임은 mine이 null이다 — 0이 아니다', () {
+    final mine = MyRating.fromJson(null);
+    expect(mine.hasRated, isFalse);
+    expect(mine.fun, isNull);
+  });
+
+  test('매긴 적 있는 게임은 mine에 세 축 점수가 그대로 온다', () {
+    final mine = MyRating.fromJson(const {'fun': 4, 'function': 4, 'difficulty': 3});
+    expect(mine.hasRated, isTrue);
+    expect(mine.fun, 4);
+    expect(mine.function, 4);
+    expect(mine.difficulty, 3);
+  });
+
+  // 평가 시트를 열 때 쓸 초기값 — mine을 무시하고 계산하면(예: `mine.fun ?? 3` 대신
+  // `3`으로 되돌리면) 아래 두 검사가 바로 깨진다. 실제로 되돌려 확인했다.
+  test('이미 매긴 축은 그 점수로, 안 매긴 축은 3으로 시트를 연다', () {
+    final scores = initialRatingScores(
+      const MyRating(fun: 5, function: null, difficulty: 2),
+    );
+    expect(scores, {'fun': 5, 'function': 3, 'difficulty': 2});
+  });
+
+  test('한 번도 안 매긴 게임은 3/3/3으로 시트를 연다', () {
+    expect(initialRatingScores(const MyRating()), {'fun': 3, 'function': 3, 'difficulty': 3});
+  });
 }

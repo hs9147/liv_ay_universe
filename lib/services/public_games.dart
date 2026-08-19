@@ -110,6 +110,41 @@ final publicGamesProvider = FutureProvider<List<PublicGame>>((ref) async {
       .toList(growable: false);
 });
 
+/// 내가 이 게임에 이미 매긴 점수. 매긴 적이 없으면 세 축 다 `null`이다 — 0이 아니다.
+/// 0으로 두면 안 매긴 사람이 최저점을 준 것처럼 보인다(§Rating.isEmpty와 같은 이유).
+class MyRating {
+  const MyRating({this.fun, this.function, this.difficulty});
+
+  final int? fun;
+  final int? function;
+  final int? difficulty;
+
+  /// 매긴 적이 있는가. 시트에 "이미 매김" 문구를 넣을지는 이걸로 가른다.
+  bool get hasRated => fun != null;
+
+  factory MyRating.fromJson(Map<String, dynamic>? json) {
+    if (json == null) return const MyRating();
+    int? axis(String key) => (json[key] as num?)?.toInt();
+    return MyRating(fun: axis('fun'), function: axis('function'), difficulty: axis('difficulty'));
+  }
+}
+
+/// 평가 시트를 열 때 쓸 초기값. 매긴 적 없는 축은 3(중간값)으로 채운다 — 매긴 축은
+/// 그 점수 그대로.
+Map<String, int> initialRatingScores(MyRating mine) => {
+      'fun': mine.fun ?? 3,
+      'function': mine.function ?? 3,
+      'difficulty': mine.difficulty ?? 3,
+    };
+
+/// 내가 이 게임에 이미 매긴 점수를 읽는다. 평가 시트를 열 때 초기값으로 쓴다.
+/// 비공개로 바뀐 게임이나 매긴 적 없는 게임도 각자의 방식으로 응답하므로(404 / mine=null)
+/// 호출하는 쪽에서 실패를 첫 평가로 취급해도 된다.
+Future<MyRating> fetchMyRating(ApiClient client, String gameId) async {
+  final res = await client.getJson('/api/v1/boardgames/$gameId/rating');
+  return MyRating.fromJson(res['mine'] as Map<String, dynamic>?);
+}
+
 /// 평가를 보내고, 갱신된 집계를 받는다.
 ///
 /// 작가는 자기 게임에 못 매기고(403), 비공개 게임에는 아무도 못 매긴다(404) —

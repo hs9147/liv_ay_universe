@@ -101,9 +101,18 @@ Future<void> _rate(BuildContext context, WidgetRef ref, PublicGame game) async {
     if (signedIn != true || !context.mounted) return;
   }
 
+  // 이미 매긴 점수가 있으면 시트를 그 값으로 연다. 실패하면(네트워크 등) 첫 평가로
+  // 취급한다 — 이 조회 하나가 안 됐다고 평가 자체를 막을 이유는 아니다. 실패 사유는
+  // 제출 시점에 다시 온다.
+  var mine = const MyRating();
+  try {
+    mine = await fetchMyRating(ref.read(universeApiProvider), game.gameId);
+  } catch (_) {}
+  if (!context.mounted) return;
+
   final scores = await showModalBottomSheet<Map<String, int>>(
     context: context,
-    builder: (_) => _RatingSheet(name: game.name),
+    builder: (_) => _RatingSheet(name: game.name, initial: mine),
   );
   if (scores == null) return;
 
@@ -139,16 +148,17 @@ Future<void> _rate(BuildContext context, WidgetRef ref, PublicGame game) async {
 
 /// 세 축을 1~5로 받는다. 총괄이 정한 축 그대로 — 재미·기능·난이도.
 class _RatingSheet extends StatefulWidget {
-  const _RatingSheet({required this.name});
+  const _RatingSheet({required this.name, required this.initial});
 
   final String name;
+  final MyRating initial;
 
   @override
   State<_RatingSheet> createState() => _RatingSheetState();
 }
 
 class _RatingSheetState extends State<_RatingSheet> {
-  final _scores = {'fun': 3, 'function': 3, 'difficulty': 3};
+  late final Map<String, int> _scores = initialRatingScores(widget.initial);
 
   static const _labels = {'fun': '재미', 'function': '기능', 'difficulty': '난이도'};
 
@@ -162,6 +172,14 @@ class _RatingSheetState extends State<_RatingSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(widget.name, style: Theme.of(context).textTheme.titleMedium),
+            if (widget.initial.hasRated)
+              Padding(
+                padding: const EdgeInsets.only(top: 4, bottom: 4),
+                child: Text(
+                  '이미 매긴 평가입니다 — 다시 보내면 값이 바뀝니다.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
             for (final axis in _labels.keys)
               Row(
                 children: [
