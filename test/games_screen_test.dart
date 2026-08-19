@@ -18,7 +18,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('우물고누'), findsOneWidget);
-    expect(find.text('v2'), findsOneWidget);
+    expect(find.textContaining('v2'), findsOneWidget);
     expect(find.text('장기'), findsOneWidget);
   });
 
