@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///
 /// **로그인하지 않은 것과 아직 모르는 것과 Firebase가 없는 것을 화면에서는 같게 본다**
 /// — 셋 다 "계정 없음"으로 그린다. Firebase가 구성되지 않은 환경(로컬 스캐폴드,
-/// 위젯 테스트)에서는 이 provider가 오류로 끝나는데, `valueOrNull`이 그때도 null을
+/// 위젯 테스트)에서는 이 provider가 오류로 끝나는데, `value`가 그때도 null을
 /// 주므로 화면은 로그인 버튼을 그린다. `main.dart`가 Firebase 초기화 실패를 삼키고
 /// 셸을 띄우는 것과 같은 태도다.
 ///

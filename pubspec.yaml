@@ -15,7 +15,9 @@ dependencies:
   # frontend와 동일 계열 (공유 패키지 추출 전까지 버전 정합 유지)
   dio: ^5.9.2
   firebase_core: ^4.10.0
-  firebase_auth: ^6.5.2
+  # 6.5.5는 firebase_core_platform_interface와 어긋나는 깨진 릴리즈(FirebasePlugin
+  # 클래스가 없음) — 6.5.2에 고정.
+  firebase_auth: 6.5.2
   # 크래시 수집 — 앱에서 죽은 것은 서버 로그에 흔적이 남지 않는다 (frontend와 동일 버전).
   # 5.2.3 = firebase_core ^4.10.0 제약 (frontend가 잠근 core 버전과 일치).
   firebase_crashlytics: 5.2.3
