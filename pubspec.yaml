@@ -14,7 +14,9 @@ dependencies:
   cupertino_icons: ^1.0.8
   # frontend와 동일 계열 (공유 패키지 추출 전까지 버전 정합 유지)
   dio: ^5.9.2
-  firebase_core: ^4.10.0
+  # 4.12.0으로 풀리면 firebase-ios-sdk 12.15.0을 요구해 firebase_auth/crashlytics가
+  # 잠근 12.14.0과 충돌한다(SPM resolve 실패) — frontend가 실제로 쓰는 4.10.0에 고정.
+  firebase_core: 4.10.0
   # 6.5.5는 firebase_core_platform_interface와 어긋나는 깨진 릴리즈(FirebasePlugin
   # 클래스가 없음) — 6.5.2에 고정.
   firebase_auth: 6.5.2
@@ -32,7 +34,16 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  integration_test:
+    sdk: flutter
   flutter_lints: ^5.0.0
+
+dependency_overrides:
+  # firebase_core 4.10.0에 내장된 iOS 네이티브 코드는 platform_interface 7.0.1의
+  # pigeon 스키마(CoreFirebaseOptions 14필드)로 생성돼 있다. 7.1.0은 필드를 하나
+  # 추가해(recaptchaSiteKey) 15필드를 기대하므로, 그대로 두면 Firebase.initializeApp이
+  # RangeError로 깨진다 — 네이티브 코드가 실제로 맞춰 생성된 버전에 고정.
+  firebase_core_platform_interface: 7.0.1
 
 flutter:
   uses-material-design: true

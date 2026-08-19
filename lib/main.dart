@@ -6,17 +6,16 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'firebase_options.dart';
 import 'screens/home_shell.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // Firebase — frontend와 동일 프로젝트·계정 체계.
-  // 배포 전 `flutterfire configure` 실행 후 firebase_options.dart의
-  // DefaultFirebaseOptions.currentPlatform을 options로 지정한다 (frontend 패턴).
   var firebaseReady = false;
   try {
-    await Firebase.initializeApp();
+    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
     firebaseReady = true;
   } catch (e) {
     // 미구성 환경(로컬 스캐폴드)에서도 셸은 뜨게 한다 — 인증 필요 기능은 각 화면이 가드.

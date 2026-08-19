@@ -1,0 +1,106 @@
+{
+  "project_info": {
+    "project_number": "131608923919",
+    "project_id": "liv-ay",
+    "storage_bucket": "liv-ay.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:131608923919:android:c221d06abae9d2c82ff87a",
+        "android_client_info": {
+          "package_name": "com.chofam.livay"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "131608923919-5cde1u1j2gsa6tkp7e20hncb0m6e7qji.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.chofam.livay",
+            "certificate_hash": "d6799c1e30517d3802f908b4f0a5bd9c3c2baa6f"
+          }
+        },
+        {
+          "client_id": "131608923919-8p0le3jljl49nuhkeh17j19i7uudfjd3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.chofam.livay",
+            "certificate_hash": "18c00c8b956de1cfecc2d7130c5fe5f81691e097"
+          }
+        },
+        {
+          "client_id": "131608923919-nfdlbepodrudilem48ohtkmk8psiumrf.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDfmwl8StO9kYl4PJmzaZ8rZ-0UoIai5lI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "131608923919-nfdlbepodrudilem48ohtkmk8psiumrf.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "131608923919-0hlprci74jthqr15f6fmtrg3malbtlfh.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.chofam.livay.universe"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:131608923919:android:f8a0ffcb6d42a3ae2ff87a",
+        "android_client_info": {
+          "package_name": "com.chofam.livay.universe"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "131608923919-gmt7vpul1f6ob578er1817jd1ppp8ln0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.chofam.livay.universe",
+            "certificate_hash": "a029806e1eb122459fd3845ec482fe23fd7f955b"
+          }
+        },
+        {
+          "client_id": "131608923919-nfdlbepodrudilem48ohtkmk8psiumrf.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDfmwl8StO9kYl4PJmzaZ8rZ-0UoIai5lI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "131608923919-nfdlbepodrudilem48ohtkmk8psiumrf.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "131608923919-0hlprci74jthqr15f6fmtrg3malbtlfh.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.chofam.livay.universe"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
