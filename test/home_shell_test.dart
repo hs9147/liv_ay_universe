@@ -24,17 +24,20 @@ void main() {
     await tester.pumpWidget(shell());
     await tester.pumpAndSettle();
 
-    expect(find.text('Books'), findsOneWidget);
-    expect(find.text('Reels'), findsOneWidget);
-    expect(find.text('Games'), findsOneWidget);
-    expect(find.text('Community'), findsOneWidget);
-    expect(find.text('Shop'), findsOneWidget);
+    // IndexedStack이 5개 섹션을 전부 마운트해 두고, 각 섹션 본문도 자기 이름을 헤더로
+    // 그리므로(예: BooksScreen "Books") 탭 라벨과 겹친다 — 탭 바 안에서만 찾는다.
+    final navBar = find.byType(NavigationBar);
+    expect(find.descendant(of: navBar, matching: find.text('Books')), findsOneWidget);
+    expect(find.descendant(of: navBar, matching: find.text('Reels')), findsOneWidget);
+    expect(find.descendant(of: navBar, matching: find.text('Games')), findsOneWidget);
+    expect(find.descendant(of: navBar, matching: find.text('Community')), findsOneWidget);
+    expect(find.descendant(of: navBar, matching: find.text('Shop')), findsOneWidget);
 
     // 기본 탭 = Books
     expect(find.text('전자책 · 웹툰 · 코믹스'), findsOneWidget);
 
     // Shop 탭 전환
-    await tester.tap(find.text('Shop'));
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Shop')));
     await tester.pumpAndSettle();
     expect(find.text('굿즈 판매 · 경매'), findsOneWidget);
   });

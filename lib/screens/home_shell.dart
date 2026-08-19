@@ -31,7 +31,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   ];
 
   Future<void> _account() async {
-    final user = ref.read(authUserProvider).valueOrNull;
+    final user = ref.read(authUserProvider).value;
     if (user == null) {
       await Navigator.of(context)
           .push<bool>(MaterialPageRoute(builder: (_) => const SignInScreen()));
@@ -64,7 +64,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
-    final signedIn = ref.watch(authUserProvider).valueOrNull != null;
+    final signedIn = ref.watch(authUserProvider).value != null;
 
     return Scaffold(
       appBar: AppBar(

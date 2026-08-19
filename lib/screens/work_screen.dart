@@ -21,7 +21,7 @@ class WorkScreen extends ConsumerWidget {
     final page = ref.watch(workPageProvider(contentId));
 
     return Scaffold(
-      appBar: AppBar(title: Text(page.valueOrNull?.work.title ?? '작품')),
+      appBar: AppBar(title: Text(page.value?.work.title ?? '작품')),
       body: page.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         // 공개가 아닌 작품은 서버가 404로 답한다. 화면은 그것을 "없다"고도

@@ -20,7 +20,7 @@ class AuthorScreen extends ConsumerWidget {
     final page = ref.watch(authorPageProvider(authorUid));
 
     return Scaffold(
-      appBar: AppBar(title: Text(page.valueOrNull?.nickname ?? '작가')),
+      appBar: AppBar(title: Text(page.value?.nickname ?? '작가')),
       body: page.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
