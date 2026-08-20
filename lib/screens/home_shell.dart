@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../services/auth.dart';
+import 'comment_settings_screen.dart';
 import 'games_screen.dart';
 import 'section_screens.dart';
 import 'sign_in_screen.dart';
@@ -35,6 +36,36 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     if (user == null) {
       await Navigator.of(context)
           .push<bool>(MaterialPageRoute(builder: (_) => const SignInScreen()));
+      return;
+    }
+
+    // 로그인한 사람에게는 할 일이 둘이다 — 덧글 설정, 그리고 로그아웃.
+    // 덧글은 켜는 자리가 없으면 켤 수 없고, 이 앱에서 계정이 보이는 자리는 여기뿐이다.
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.chat_bubble_outline),
+              title: const Text('덧글 설정'),
+              onTap: () => Navigator.of(ctx).pop('comments'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.logout),
+              title: const Text('로그아웃'),
+              onTap: () => Navigator.of(ctx).pop('logout'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || action == null) return;
+
+    if (action == 'comments') {
+      await Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const CommentSettingsScreen()));
       return;
     }
 

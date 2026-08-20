@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../services/comments.dart';
 import '../services/community.dart';
+import 'comment_section.dart';
 import 'work_screen.dart';
 
 /// 작가 페이지 — 그 작가가 공개한 작품들 (결정 21).
@@ -36,37 +38,44 @@ class AuthorScreen extends ConsumerWidget {
           ),
         ),
         data: (data) {
-          if (data.isEmpty) {
-            // 발행을 내렸는지 처음부터 없었는지 알 수 없다. 빈 페이지가 맞는 답이다.
-            return const Center(child: Text('공개된 작품이 없습니다.'));
-          }
-          return ListView.separated(
-            itemCount: data.works.length,
-            separatorBuilder: (_, __) => const Divider(height: 1),
-            itemBuilder: (context, i) {
-              final work = data.works[i];
-              return ListTile(
-                leading: work.thumbnailUrl == null
-                    ? const Icon(Icons.menu_book_outlined)
-                    : Image.network(
-                        work.thumbnailUrl!,
-                        width: 40,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) =>
-                            const Icon(Icons.menu_book_outlined),
-                      ),
-                title: Text(work.title),
-                subtitle: Text(_workLine(work)),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                  builder: (_) => WorkScreen(contentId: work.contentId),
-                )),
-              );
-            },
+          // 작품이 없어도 덧글은 있을 수 있다 — 발행을 내린 작가의 페이지가 그렇다.
+          // 그래서 "공개된 작품이 없습니다"는 목록 자리의 문장이지 페이지 전체가 아니다.
+          return ListView(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            children: [
+              if (data.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 32),
+                  child: Center(child: Text('공개된 작품이 없습니다.')),
+                ),
+              for (final work in data.works) _workTile(context, work),
+              CommentSection(
+                target: authorTarget(authorUid),
+                ownerUid: authorUid,
+              ),
+              const SizedBox(height: 24),
+            ],
           );
         },
       ),
     );
   }
+
+  Widget _workTile(BuildContext context, CommunityWork work) => ListTile(
+        leading: work.thumbnailUrl == null
+            ? const Icon(Icons.menu_book_outlined)
+            : Image.network(
+                work.thumbnailUrl!,
+                width: 40,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => const Icon(Icons.menu_book_outlined),
+              ),
+        title: Text(work.title),
+        subtitle: Text(_workLine(work)),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => WorkScreen(contentId: work.contentId),
+        )),
+      );
 }
 
 /// 2차 창작은 출처를 명시한다 (결정 22). 평가 문장은 작품 페이지와 같은 것을 쓴다.

@@ -45,4 +45,6 @@ class ApiClient {
     final res = await _dio.put<Map<String, dynamic>>(path, data: body);
     return res.data ?? const {};
   }
+
+  Future<void> delete(String path) => _dio.delete<void>(path);
 }

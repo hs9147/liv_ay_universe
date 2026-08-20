@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../services/comments.dart';
 import '../services/community.dart';
+import 'comment_section.dart';
 
 /// 작품 페이지 — 읽는 사람이 보는 면 (결정 21).
 ///
@@ -85,6 +87,11 @@ class _Body extends StatelessWidget {
           const SizedBox(height: 4),
           Text(page.backgroundDescription, style: theme.textTheme.bodyMedium),
         ],
+        // 작가가 작품 덧글을 켜 뒀을 때만 뜬다. 꺼져 있으면 이 자리에 아무것도 없다.
+        CommentSection(
+          target: workTarget(work.contentId),
+          ownerUid: work.authorUid,
+        ),
       ],
     );
   }
