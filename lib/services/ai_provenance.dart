@@ -14,6 +14,11 @@
 /// AI 추출 여부를 계속 기록하지만 그건 **내부 기록**이다 — 원문은 작가 것이고 AI가
 /// 한 일은 나눈 것이라, 읽는 사람에게 알릴 생성물이 아니다. 표시가 필요한 것은
 /// 실제 생성물인 이미지 쪽이다.
+///
+/// **문구는 한국어·영어 두 벌이고 뜻이 같아야 한다.** 한쪽만 고치면 같은 작품이
+/// 언어에 따라 다른 것을 주장하게 된다. 그래서 두 문장을 나란히 둔다.
+///
+/// 어느 쪽을 낼지는 화면이 정한다([ContentNotice]) — 이 파일은 문구만 만든다.
 class AiProvenance {
   const AiProvenance({this.images = false});
 
@@ -32,12 +37,21 @@ class AiProvenance {
   /// 허구 고지는 여기 넣지 않는다. 모든 행이 같은 말을 달면 그 줄은 아무것도
   /// 구별해 주지 못하면서 제목 밑자리만 먹는다. 사람이 실제로 읽는 자리(상세·
   /// 열람)에서 문장으로 말한다.
-  String get listLabel => images ? 'AI 생성 이미지 포함' : '';
+  String listLabel({bool english = false}) => images
+      ? (english ? 'Includes AI-generated images' : 'AI 생성 이미지 포함')
+      : '';
 
   /// 상세·열람 화면의 고지 문장 — 허구부터, 근거가 있으면 이미지 축을 잇는다.
-  String get detailNotice => images
-      ? '허구의 창작물이며, AI로 생성한 이미지가 포함되어 있습니다.'
-      : '허구의 창작물입니다.';
+  String detailNotice({bool english = false}) {
+    if (english) {
+      return images
+          ? 'This is a work of fiction and includes AI-generated images.'
+          : 'This is a work of fiction.';
+    }
+    return images
+        ? '허구의 창작물이며, AI로 생성한 이미지가 포함되어 있습니다.'
+        : '허구의 창작물입니다.';
+  }
 
   factory AiProvenance.fromJson(Map<String, dynamic>? json) => AiProvenance(
         // 서버가 값을 안 주면 켜지 않는다 — 근거 없는 표시를 만들지 않는다.

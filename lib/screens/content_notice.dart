@@ -25,6 +25,7 @@ class ContentNotice extends StatelessWidget {
     if (dense && provenance.isEmpty) return const SizedBox.shrink();
 
     final theme = Theme.of(context);
+    final english = _noticeInEnglish(context);
     return Padding(
       padding: EdgeInsets.only(top: dense ? 2 : 8),
       child: Row(
@@ -38,7 +39,9 @@ class ContentNotice extends StatelessWidget {
           const SizedBox(width: 4),
           Flexible(
             child: Text(
-              dense ? provenance.listLabel : provenance.detailNotice,
+              dense
+                  ? provenance.listLabel(english: english)
+                  : provenance.detailNotice(english: english),
               style: (dense ? theme.textTheme.labelSmall : theme.textTheme.bodySmall)
                   ?.copyWith(color: theme.colorScheme.outline),
             ),
@@ -48,3 +51,13 @@ class ContentNotice extends StatelessWidget {
     );
   }
 }
+
+/// 고지를 영어로 낼지 — **기기 언어**로 정한다.
+///
+/// `Localizations.localeOf`를 쓰면 안 된다. universe에는 아직 지역화 계층이 없어
+/// MaterialApp에 `supportedLocales`가 없고, 그러면 그 함수는 기본값 `en_US`를
+/// 돌려준다 — 한국어 기기까지 전부 영어를 보게 된다.
+///
+/// 영어가 아닌 기기는 한국어를 본다. 일본어·중국어 문구는 아직 없다(§11).
+bool _noticeInEnglish(BuildContext context) =>
+    View.of(context).platformDispatcher.locale.languageCode == 'en';
