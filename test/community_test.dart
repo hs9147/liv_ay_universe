@@ -6,6 +6,8 @@ import 'package:liv_ay_universe/screens/work_screen.dart';
 import 'package:liv_ay_universe/services/community.dart';
 import 'package:liv_ay_universe/services/public_games.dart';
 
+import 'support/app.dart';
+
 Widget _screen(AuthorPage page, {WorkPage? work}) => ProviderScope(
       overrides: [
         authorPageProvider('a1').overrideWith((ref) async => page),
@@ -13,14 +15,14 @@ Widget _screen(AuthorPage page, {WorkPage? work}) => ProviderScope(
           workPageProvider(work.work.contentId)
               .overrideWith((ref) async => work),
       ],
-      child: const MaterialApp(home: AuthorScreen(authorUid: 'a1')),
+      child: testApp(AuthorScreen(authorUid: 'a1')),
     );
 
 Widget _workScreen(WorkPage page) => ProviderScope(
       overrides: [
         workPageProvider('c1').overrideWith((ref) async => page),
       ],
-      child: const MaterialApp(home: WorkScreen(contentId: 'c1')),
+      child: testApp(WorkScreen(contentId: 'c1')),
     );
 
 void main() {
@@ -160,7 +162,7 @@ void main() {
         authorPageProvider('a1')
             .overrideWith((ref) async => const AuthorPage(authorUid: 'a1', nickname: '달빛작가')),
       ],
-      child: const MaterialApp(home: WorkScreen(contentId: 'c1')),
+      child: testApp(WorkScreen(contentId: 'c1')),
     ));
     await tester.pumpAndSettle();
 

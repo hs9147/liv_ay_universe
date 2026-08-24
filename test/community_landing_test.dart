@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liv_ay_universe/screens/community_landing_screen.dart';
 import 'package:liv_ay_universe/services/community.dart';
 
+import 'support/app.dart';
+
 /// 커뮤니티 탭 랜딩 — 작가 지정 없이 작품을 최신순으로 본다.
 ///
 /// 이 탭은 지금까지 자리표시자였다. 검사도 그 사실 하나를 못 박는다: 실제 데이터가
@@ -13,7 +15,7 @@ Widget _screen(List<CommunityWork> works) => ProviderScope(
       overrides: [
         browseWorksProvider.overrideWith((ref) async => works),
       ],
-      child: const MaterialApp(home: Scaffold(body: CommunityScreen())),
+      child: testApp(Scaffold(body: CommunityScreen())),
     );
 
 void main() {
@@ -44,7 +46,7 @@ void main() {
               work: CommunityWork(contentId: 'c1', title: '달빛 아래', synopsis: '어느 밤'),
             )),
       ],
-      child: const MaterialApp(home: Scaffold(body: CommunityScreen())),
+      child: testApp(Scaffold(body: CommunityScreen())),
     ));
     await tester.pumpAndSettle();
 
@@ -60,7 +62,7 @@ void main() {
         browseWorksProvider
             .overrideWith((ref) => Future<List<CommunityWork>>.error(Exception('네트워크'))),
       ],
-      child: const MaterialApp(home: Scaffold(body: CommunityScreen())),
+      child: testApp(Scaffold(body: CommunityScreen())),
     ));
     await tester.pumpAndSettle();
 

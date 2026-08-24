@@ -10,6 +10,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
 
   cupertino_icons: ^1.0.8
   # frontend와 동일 계열 (공유 패키지 추출 전까지 버전 정합 유지)

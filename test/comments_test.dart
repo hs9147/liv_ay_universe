@@ -6,6 +6,8 @@ import 'package:liv_ay_universe/screens/work_screen.dart';
 import 'package:liv_ay_universe/services/comments.dart';
 import 'package:liv_ay_universe/services/community.dart';
 
+import 'support/app.dart';
+
 /// 덧글 — **작가가 켠 표면에서만.**
 ///
 /// 이 화면의 위험은 "덧글이 안 보인다"가 아니라 닫아 둔 표면이 열려 보이는 것이고,
@@ -24,10 +26,8 @@ Widget _section(CommentThread thread, {String ownerUid = 'author1'}) => Provider
       overrides: [
         commentsProvider(_target).overrideWith((ref) async => thread),
       ],
-      child: MaterialApp(
-        home: Scaffold(
-          body: CommentSection(target: _target, ownerUid: ownerUid),
-        ),
+      child: testApp(
+        Scaffold(body: CommentSection(target: _target, ownerUid: ownerUid)),
       ),
     );
 
@@ -96,7 +96,7 @@ void main() {
         commentsProvider(workTarget('c1'))
             .overrideWith((ref) => Future<CommentThread>.error(Exception('네트워크'))),
       ],
-      child: const MaterialApp(home: WorkScreen(contentId: 'c1')),
+      child: testApp(WorkScreen(contentId: 'c1')),
     ));
     await tester.pumpAndSettle();
 

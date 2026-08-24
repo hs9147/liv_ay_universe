@@ -4,9 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liv_ay_universe/screens/games_screen.dart';
 import 'package:liv_ay_universe/services/public_games.dart';
 
+import 'support/app.dart';
+
 Widget _screen(List<PublicGame> games) => ProviderScope(
       overrides: [publicGamesProvider.overrideWith((ref) async => games)],
-      child: const MaterialApp(home: Scaffold(body: GamesScreen())),
+      child: testApp(Scaffold(body: GamesScreen())),
     );
 
 void main() {

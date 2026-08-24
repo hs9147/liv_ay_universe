@@ -6,6 +6,8 @@ import 'package:liv_ay_universe/screens/ebook_reader_screen.dart';
 import 'package:liv_ay_universe/screens/my_books_screen.dart';
 import 'package:liv_ay_universe/services/ebooks.dart';
 
+import 'support/app.dart';
+
 /// 전자책 — studio 산출물이 universe로 이어지는 첫 연결.
 ///
 /// 세 화면을 본다: 목록(공개된 것만), 읽기(비공개는 존재를 안 새어 나가게), 내 서재
@@ -17,7 +19,7 @@ const book = Ebook(
 
 Widget _booksScreen(List<Ebook> books) => ProviderScope(
       overrides: [browseEbooksProvider.overrideWith((ref) async => books)],
-      child: const MaterialApp(home: Scaffold(body: BooksScreen())),
+      child: testApp(Scaffold(body: BooksScreen())),
     );
 
 void main() {
@@ -47,7 +49,7 @@ void main() {
                 chapters: [EbookChapter(title: '1장', text: '먼 옛날')],
               )),
         ],
-        child: const MaterialApp(home: Scaffold(body: BooksScreen())),
+        child: testApp(Scaffold(body: BooksScreen())),
       ));
       await tester.pumpAndSettle();
 
@@ -61,7 +63,7 @@ void main() {
   group('읽기', () {
     Widget reader(EbookPage page) => ProviderScope(
           overrides: [ebookProvider('book_1').overrideWith((ref) async => page)],
-          child: const MaterialApp(home: EbookReaderScreen(contentId: 'book_1')),
+          child: testApp(EbookReaderScreen(contentId: 'book_1')),
         );
 
     testWidgets('챕터를 순서대로 이어 보여준다', (tester) async {
@@ -96,7 +98,7 @@ void main() {
           ebookProvider('book_1')
               .overrideWith((ref) => Future<EbookPage>.error(Exception('404'))),
         ],
-        child: const MaterialApp(home: EbookReaderScreen(contentId: 'book_1')),
+        child: testApp(EbookReaderScreen(contentId: 'book_1')),
       ));
       await tester.pumpAndSettle();
 
@@ -107,7 +109,7 @@ void main() {
   group('내 서재', () {
     Widget myBooks(List<MyBook> books) => ProviderScope(
           overrides: [myBooksProvider.overrideWith((ref) async => books)],
-          child: const MaterialApp(home: MyBooksScreen()),
+          child: testApp(MyBooksScreen()),
         );
 
     testWidgets('공개 여부 상관없이 전부 보여준다', (tester) async {

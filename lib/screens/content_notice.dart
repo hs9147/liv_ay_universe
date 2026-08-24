@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
 import '../services/ai_provenance.dart';
 
 /// 콘텐츠 고지 — 허구 표기와 생성형 AI 표기를 한 자리에서 그린다.
 ///
 /// 두 자리에서 각자 만들면 문구가 갈리고, 표시 문구가 갈리는 것은 표시가 틀리는
-/// 것이다. 문구 자체는 [AiProvenance]가 만든다 — 여기서는 어느 문구를 어떤 크기로
-/// 놓을지만 정한다.
+/// 것이다. **어느 문장을 낼지 정하는 규칙은 여기 하나뿐이고**, 문구 자체는 지역화
+/// 계층이 갖는다([AppLocalizations]) — 규칙이 언어마다 한 벌씩 생기면 한쪽만 고쳐도
+/// 아무 데서도 티가 나지 않는다.
 ///
 /// - [dense]= true (목록): AI 축만, 근거가 없으면 **아무것도 그리지 않는다**.
 ///   없는 근거로 라벨을 붙이는 쪽도 틀린 표시다.
-/// - [dense]= false (상세·열람): 허구 고지가 **조건 없이** 붙고, 근거가 있는 AI
-///   축이 뒤에 이어진다.
+/// - [dense]= false (상세·열람): 허구 고지가 **조건 없이** 붙고, 근거가 있으면
+///   이미지 축이 그 문장에 이어진다.
 class ContentNotice extends StatelessWidget {
   const ContentNotice({super.key, required this.provenance, this.dense = false});
 
@@ -25,7 +27,13 @@ class ContentNotice extends StatelessWidget {
     if (dense && provenance.isEmpty) return const SizedBox.shrink();
 
     final theme = Theme.of(context);
-    final english = _noticeInEnglish(context);
+    final l10n = AppLocalizations.of(context);
+    final text = dense
+        ? l10n.contentNoticeAiImagesShort
+        : (provenance.images
+            ? l10n.contentNoticeFictionWithAiImages
+            : l10n.contentNoticeFiction);
+
     return Padding(
       padding: EdgeInsets.only(top: dense ? 2 : 8),
       child: Row(
@@ -39,9 +47,7 @@ class ContentNotice extends StatelessWidget {
           const SizedBox(width: 4),
           Flexible(
             child: Text(
-              dense
-                  ? provenance.listLabel(english: english)
-                  : provenance.detailNotice(english: english),
+              text,
               style: (dense ? theme.textTheme.labelSmall : theme.textTheme.bodySmall)
                   ?.copyWith(color: theme.colorScheme.outline),
             ),
@@ -51,13 +57,3 @@ class ContentNotice extends StatelessWidget {
     );
   }
 }
-
-/// 고지를 영어로 낼지 — **기기 언어**로 정한다.
-///
-/// `Localizations.localeOf`를 쓰면 안 된다. universe에는 아직 지역화 계층이 없어
-/// MaterialApp에 `supportedLocales`가 없고, 그러면 그 함수는 기본값 `en_US`를
-/// 돌려준다 — 한국어 기기까지 전부 영어를 보게 된다.
-///
-/// 영어가 아닌 기기는 한국어를 본다. 일본어·중국어 문구는 아직 없다(§11).
-bool _noticeInEnglish(BuildContext context) =>
-    View.of(context).platformDispatcher.locale.languageCode == 'en';

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'firebase_options.dart';
+import 'l10n/app_localizations.dart';
 import 'screens/home_shell.dart';
 
 void main() async {
@@ -42,6 +43,10 @@ class UniverseApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Liv-ay Universe',
+      // 지역화 계층 — 이걸 달지 않으면 `Localizations.localeOf`가 모두에게
+      // 기본값 en_US를 돌려준다. 한국어 기기까지 영어를 보게 되는 자리다.
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: Colors.deepPurple,
