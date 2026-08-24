@@ -2,15 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../services/auth.dart';
+import 'books_screen.dart';
 import 'comment_settings_screen.dart';
 import 'community_landing_screen.dart';
 import 'games_screen.dart';
+import 'my_books_screen.dart';
 import 'section_screens.dart';
 import 'sign_in_screen.dart';
 
 /// 5개 섹션 하단 탭 셸 (universe/monetization §1 — 총괄 확정 2026-07).
-/// books(전자책·웹툰·코믹스) · reels(애니화·실사화) · games(VN 제외, Unity as a
-/// Library 네이티브 임베드 — 결정 26) · community(작가/작품 페이지) · shop(굿즈·경매).
+/// books(전자책 — 웹툰·코믹스는 D-f 대기) · reels(애니화·실사화, D-f 대기) ·
+/// games(VN 제외, Unity as a Library 네이티브 임베드 — 결정 26) ·
+/// community(작가/작품 페이지) · shop(굿즈·경매).
 ///
 /// 상단에 계정 버튼 하나를 둔다. 둘러보기는 로그인 없이 되므로(결정 33) 이 앱에서
 /// 계정이 보이는 자리는 여기뿐이고, **로그인한 사람이 나갈 자리도 여기뿐이다.**
@@ -40,14 +43,19 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       return;
     }
 
-    // 로그인한 사람에게는 할 일이 둘이다 — 덧글 설정, 그리고 로그아웃.
-    // 덧글은 켜는 자리가 없으면 켤 수 없고, 이 앱에서 계정이 보이는 자리는 여기뿐이다.
+    // 로그인한 사람에게는 할 일이 셋이다 — 내 서재(전자책 공개 전환), 덧글 설정,
+    // 그리고 로그아웃. 이 앱에서 계정이 보이는 자리는 여기뿐이다.
     final action = await showModalBottomSheet<String>(
       context: context,
       builder: (ctx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            ListTile(
+              leading: const Icon(Icons.menu_book_outlined),
+              title: const Text('내 서재'),
+              onTap: () => Navigator.of(ctx).pop('books'),
+            ),
             ListTile(
               leading: const Icon(Icons.chat_bubble_outline),
               title: const Text('덧글 설정'),
@@ -64,6 +72,11 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     );
     if (!mounted || action == null) return;
 
+    if (action == 'books') {
+      await Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const MyBooksScreen()));
+      return;
+    }
     if (action == 'comments') {
       await Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => const CommentSettingsScreen()));

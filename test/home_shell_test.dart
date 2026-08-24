@@ -3,11 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liv_ay_universe/screens/home_shell.dart';
 import 'package:liv_ay_universe/services/auth.dart';
+import 'package:liv_ay_universe/services/ebooks.dart';
 import 'package:liv_ay_universe/services/public_games.dart';
 
 void main() {
-  // IndexedStack은 탭 다섯 개를 한 번에 만든다 — games 탭이 첫 프레임부터 목록을
-  // 요청하므로, 오버라이드 없이 띄우면 이 테스트가 네트워크를 건드린다.
+  // IndexedStack은 탭 다섯 개를 한 번에 만든다 — games·books 탭이 첫 프레임부터
+  // 목록을 요청하므로, 오버라이드 없이 띄우면 이 테스트가 네트워크를 건드린다.
   //
   // 로그인 상태도 오버라이드한다. Firebase가 없는 테스트에서 `authUserProvider`는
   // 오류로 끝나고 화면은 그것을 "계정 없음"으로 그리는데, 그러면 이 검사는 오류를
@@ -15,6 +16,7 @@ void main() {
   Widget shell() => ProviderScope(
         overrides: [
           publicGamesProvider.overrideWith((ref) async => const <PublicGame>[]),
+          browseEbooksProvider.overrideWith((ref) async => const <Ebook>[]),
           authUserProvider.overrideWith((ref) => Stream.value(null)),
         ],
         child: const MaterialApp(home: HomeShell()),
@@ -33,8 +35,8 @@ void main() {
     expect(find.descendant(of: navBar, matching: find.text('Community')), findsOneWidget);
     expect(find.descendant(of: navBar, matching: find.text('Shop')), findsOneWidget);
 
-    // 기본 탭 = Books
-    expect(find.text('전자책 · 웹툰 · 코믹스'), findsOneWidget);
+    // 기본 탭 = Books. 지금까지는 자리표시자였고, 이제 실제 목록 화면이다.
+    expect(find.text('아직 공개된 전자책이 없습니다.'), findsOneWidget);
 
     // Shop 탭 전환
     await tester.tap(find.descendant(of: navBar, matching: find.text('Shop')));

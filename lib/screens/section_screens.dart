@@ -43,19 +43,6 @@ class _SectionPlaceholder extends StatelessWidget {
   }
 }
 
-/// 전자책(Phase 1)·웹툰/코믹스(Phase 2). Studio books 작업물의 소비 목적지.
-class BooksScreen extends StatelessWidget {
-  const BooksScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) => const _SectionPlaceholder(
-        title: 'Books',
-        description: '전자책 · 웹툰 · 코믹스',
-        phase: 'Phase 1 (전자책) · 2 (웹툰/코믹스)',
-        icon: Icons.menu_book_outlined,
-      );
-}
-
 /// 애니화·실사화 (Phase 4). 사건(event) 단위 영상 구성 — v3.0 §2.3.
 class ReelsScreen extends StatelessWidget {
   const ReelsScreen({super.key});

@@ -46,5 +46,10 @@ class ApiClient {
     return res.data ?? const {};
   }
 
+  Future<Map<String, dynamic>> patchJson(String path, Object body) async {
+    final res = await _dio.patch<Map<String, dynamic>>(path, data: body);
+    return res.data ?? const {};
+  }
+
   Future<void> delete(String path) => _dio.delete<void>(path);
 }
