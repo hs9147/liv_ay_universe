@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../services/comments.dart';
 import '../services/community.dart';
-import 'ai_provenance_label.dart';
+import 'content_notice.dart';
 import 'author_screen.dart';
 import 'comment_section.dart';
 
@@ -74,7 +74,7 @@ class _Body extends StatelessWidget {
         Text(work.title, style: theme.textTheme.headlineSmall),
         const SizedBox(height: 4),
         _Byline(work: work),
-        AiProvenanceLabel(provenance: work.aiProvenance),
+        ContentNotice(provenance: work.aiProvenance),
         if (work.synopsis.isNotEmpty) ...[
           const SizedBox(height: 16),
           Text(work.synopsis, style: theme.textTheme.bodyMedium),
