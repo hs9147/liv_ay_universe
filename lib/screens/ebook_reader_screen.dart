@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../services/ebooks.dart';
+import 'ai_provenance_label.dart';
 
 /// 전자책 읽기 — 챕터를 순서대로 죽 이어 본다.
 ///
@@ -59,6 +60,7 @@ class _Body extends StatelessWidget {
           const SizedBox(height: 4),
           Text(book.authorNickname, style: theme.textTheme.bodySmall),
         ],
+        AiProvenanceLabel(provenance: book.aiProvenance),
         if (book.synopsis.isNotEmpty) ...[
           const SizedBox(height: 16),
           Text(book.synopsis, style: theme.textTheme.bodyMedium),

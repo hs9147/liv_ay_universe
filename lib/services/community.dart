@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'ai_provenance.dart';
 import 'public_games.dart' show universeApiProvider;
 
 /// community 작품 한 건 — 서버가 주는 **열람 투영**이다.
@@ -17,6 +18,7 @@ class CommunityWork {
     this.avgRating = 0,
     this.ratingCount = 0,
     this.origin,
+    this.aiProvenance = const AiProvenance(),
   });
 
   final String contentId;
@@ -31,6 +33,9 @@ class CommunityWork {
   /// 결정 22 — 공식/2차 창작 출처. 지금은 발행 경로가 채우지 않아 대개 null이고,
   /// 그건 "출처 미상"이 아니라 **원작자 공식이 기본**이라는 뜻이다.
   final Map<String, dynamic>? origin;
+
+  /// 생성형 AI 표시의 근거. 근거가 없으면 라벨을 안 붙인다.
+  final AiProvenance aiProvenance;
 
   bool get isFanWork => origin?['kind'] == 'fan';
 
@@ -52,6 +57,8 @@ class CommunityWork {
         avgRating: (json['avg_rating'] as num?)?.toDouble() ?? 0,
         ratingCount: (json['rating_count'] as num?)?.toInt() ?? 0,
         origin: json['origin'] as Map<String, dynamic>?,
+        aiProvenance: AiProvenance.fromJson(
+            json['ai_provenance'] as Map<String, dynamic>?),
       );
 }
 

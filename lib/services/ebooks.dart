@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'ai_provenance.dart';
 import 'api_client.dart';
 import 'public_games.dart' show universeApiProvider;
 
@@ -19,6 +20,7 @@ class Ebook {
     this.authorUid = '',
     this.authorNickname = '',
     this.chapterCount = 0,
+    this.aiProvenance = const AiProvenance(),
   });
 
   final String contentId;
@@ -28,6 +30,9 @@ class Ebook {
   final String authorUid;
   final String authorNickname;
   final int chapterCount;
+
+  /// 생성형 AI 표시의 근거. 근거가 없으면 라벨을 안 붙인다.
+  final AiProvenance aiProvenance;
 
   factory Ebook.fromJson(Map<String, dynamic> json) => Ebook(
         contentId: json['content_id'] as String,
@@ -39,6 +44,8 @@ class Ebook {
         authorUid: (json['author_uid'] as String?) ?? '',
         authorNickname: (json['author_nickname'] as String?) ?? '',
         chapterCount: (json['chapter_count'] as num?)?.toInt() ?? 0,
+        aiProvenance: AiProvenance.fromJson(
+            json['ai_provenance'] as Map<String, dynamic>?),
       );
 }
 

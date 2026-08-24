@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../services/ebooks.dart';
+import 'ai_provenance_label.dart';
 import 'ebook_reader_screen.dart';
 
 /// Books 탭 — 공개된 전자책을 최신순으로 (총괄 확정 2026-08).
@@ -54,7 +55,14 @@ class BooksScreen extends ConsumerWidget {
                           errorBuilder: (_, __, ___) => const Icon(Icons.menu_book_outlined),
                         ),
                   title: Text(book.title),
-                  subtitle: Text(_line(book)),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(_line(book)),
+                      AiProvenanceLabel(provenance: book.aiProvenance, dense: true),
+                    ],
+                  ),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(
                     builder: (_) => EbookReaderScreen(contentId: book.contentId),
                   )),

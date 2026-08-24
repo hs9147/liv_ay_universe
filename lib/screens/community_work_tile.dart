@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/community.dart';
+import 'ai_provenance_label.dart';
 import 'work_screen.dart';
 
 /// 작품 한 줄 — 작가 페이지와 커뮤니티 목록이 같은 것을 그린다.
@@ -23,7 +24,14 @@ class CommunityWorkTile extends StatelessWidget {
                 errorBuilder: (_, __, ___) => const Icon(Icons.menu_book_outlined),
               ),
         title: Text(work.title),
-        subtitle: Text(_line(work)),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(_line(work)),
+            AiProvenanceLabel(provenance: work.aiProvenance, dense: true),
+          ],
+        ),
         onTap: () => Navigator.of(context).push(MaterialPageRoute(
           builder: (_) => WorkScreen(contentId: work.contentId),
         )),
