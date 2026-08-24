@@ -39,15 +39,6 @@ void main() {
       expect(_text(tester), isNot(contains('허구')));
       expect(_text(tester), contains('이미지'));
     });
-
-    testWidgets('두 축이 켜져도 한 줄이다', (tester) async {
-      await tester.pumpWidget(_notice(
-          const AiProvenance(images: true, textAiAssisted: true),
-          dense: true));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(Text), findsOneWidget);
-    });
   });
 
   group('상세·열람 문장 — 허구부터', () {
@@ -69,28 +60,6 @@ void main() {
       expect(_text(tester), contains('AI로 생성한 이미지'));
       expect(_text(tester), isNot(contains('본문')));
     });
-
-    testWidgets('텍스트 축은 "AI 생성"으로 말하지 않는다', (tester) async {
-      // 원문은 작가 것이고 AI가 한 일은 나눈 것이다. "AI 생성"으로 쓰면 그 표시
-      // 자체가 허위표시가 된다.
-      await tester.pumpWidget(_notice(const AiProvenance(textAiAssisted: true)));
-      await tester.pumpAndSettle();
-
-      expect(_text(tester), contains('허구'));
-      expect(_text(tester), contains('도움'));
-      expect(_text(tester), isNot(contains('AI로 생성')));
-      expect(_text(tester), isNot(contains('AI가 쓴')));
-    });
-
-    testWidgets('두 축이 켜지면 한 문장에 둘 다 담는다', (tester) async {
-      await tester.pumpWidget(
-          _notice(const AiProvenance(images: true, textAiAssisted: true)));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(Text), findsOneWidget);
-      expect(_text(tester), contains('AI로 생성한 이미지'));
-      expect(_text(tester), contains('도움'));
-    });
   });
 
   group('모델', () {
@@ -109,9 +78,16 @@ void main() {
     });
 
     test('서버 키 이름을 그대로 읽는다', () {
-      final p = AiProvenance.fromJson(const {'images': true, 'text_ai_assisted': true});
-      expect(p.images, isTrue);
-      expect(p.textAiAssisted, isTrue);
+      expect(AiProvenance.fromJson(const {'images': true}).images, isTrue);
+    });
+
+    test('텍스트 축은 서버가 보내도 읽는 사람에게 말하지 않는다', () {
+      // 서버는 `text_ai_assisted`를 계속 기록하지만 그건 내부 기록이다(총괄 확정).
+      // 원문은 작가 것이고 AI가 한 일은 나눈 것이라 알릴 생성물이 아니다.
+      final p = AiProvenance.fromJson(const {'text_ai_assisted': true});
+      expect(p.isEmpty, isTrue);
+      expect(p.listLabel, isEmpty);
+      expect(p.detailNotice, '허구의 창작물입니다.');
     });
   });
 
