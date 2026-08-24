@@ -147,6 +147,38 @@ void main() {
     expect(find.text('골목'), findsOneWidget);
   });
 
+  testWidgets('작가 이름을 누르면 작가 페이지로 간다', (tester) async {
+    // 커뮤니티 탭 랜딩에서 바로 작품으로 올 수 있게 되면서, 여기서 작가 페이지로
+    // 돌아갈 길이 따로 필요해졌다 — 예전에는 뒤로 가기가 그 자리였다.
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        workPageProvider('c1').overrideWith((ref) async => const WorkPage(
+              work: CommunityWork(
+                contentId: 'c1', title: '달빛 아래', authorUid: 'a1', authorNickname: '달빛작가',
+              ),
+            )),
+        authorPageProvider('a1')
+            .overrideWith((ref) async => const AuthorPage(authorUid: 'a1', nickname: '달빛작가')),
+      ],
+      child: const MaterialApp(home: WorkScreen(contentId: 'c1')),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.textContaining('달빛작가'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('공개된 작품이 없습니다.'), findsOneWidget);   // AuthorScreen이 떴다
+  });
+
+  testWidgets('작가 uid가 없으면 이름을 눌러도 아무 일도 없다', (tester) async {
+    await tester.pumpWidget(_workScreen(const WorkPage(
+      work: CommunityWork(contentId: 'c1', title: '달빛 아래'),
+    )));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(InkWell), findsNothing);
+  });
+
   testWidgets('작가가 안 적은 항목은 제목만 남기지 않는다', (tester) async {
     await tester.pumpWidget(_workScreen(const WorkPage(
       work: CommunityWork(contentId: 'c1', title: '달빛 아래'),
@@ -198,7 +230,9 @@ void main() {
     expect(page.backgroundDescription, '골목');
   });
 
-  test('게임 목록이 만든 사람을 읽는다 — 작가 페이지로 가는 유일한 진입점', () {
+  test('게임 목록이 만든 사람을 읽는다 — 작가 페이지로 가는 길 하나', () {
+    // 커뮤니티 탭 랜딩(작품 목록)이 생기면서 더는 유일한 길이 아니다 — games 목록의
+    // 이 길이 여전히 살아 있는지만 확인한다.
     final game = PublicGame.fromJson(const {
       'game_id': 'bg_1',
       'name': '우물고누',

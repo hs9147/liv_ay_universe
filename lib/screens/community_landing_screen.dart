@@ -1,0 +1,53 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../services/community.dart';
+import 'community_work_tile.dart';
+
+/// 커뮤니티 탭 — 공개된 작품을 최신순으로 (결정 21).
+///
+/// 지금까지 이 탭은 자리표시자였다. games 목록에서 만든 사람을 눌러야만 작가·작품
+/// 페이지에 닿을 수 있었고, 그 사실이 `AuthorScreen`의 옛 주석에 남아 있었다.
+///
+/// 서버 쪽은 새 목록 구현이 아니다 — `CommunityService.browse`가 `author_page`와
+/// 같은 판정·투영을 쓴다. 여기서 다시 규칙을 쓰면 그게 결정 32가 막는 상태다.
+class CommunityScreen extends ConsumerWidget {
+  const CommunityScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final works = ref.watch(browseWorksProvider);
+
+    return SafeArea(
+      child: works.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Text('목록을 불러오지 못했습니다.'),
+              TextButton(
+                onPressed: () => ref.invalidate(browseWorksProvider),
+                child: const Text('다시 시도'),
+              ),
+            ],
+          ),
+        ),
+        data: (list) {
+          if (list.isEmpty) {
+            // 발행이 아직 하나도 등록되지 않은 것 — 오류가 아니다.
+            return const Center(child: Text('아직 공개된 작품이 없습니다.'));
+          }
+          return RefreshIndicator(
+            onRefresh: () async => ref.invalidate(browseWorksProvider),
+            child: ListView.separated(
+              itemCount: list.length,
+              separatorBuilder: (_, __) => const Divider(height: 1),
+              itemBuilder: (context, i) => CommunityWorkTile(work: list[i]),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

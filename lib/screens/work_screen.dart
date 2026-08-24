@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../services/comments.dart';
 import '../services/community.dart';
+import 'author_screen.dart';
 import 'comment_section.dart';
 
 /// 작품 페이지 — 읽는 사람이 보는 면 (결정 21).
@@ -11,8 +12,10 @@ import 'comment_section.dart';
 /// 표면만 갖는다. 여기에 "읽기" 버튼을 두면 이 앱에 없는 런타임을 약속하게 된다 —
 /// games 목록이 실행 대신 한 줄로 상태를 말하는 것과 같은 판단이다.
 ///
-/// 작가 이름을 눌러 작가 페이지로 되돌아가는 길은 두지 않았다. 작가 → 작품 → 작가로
-/// 스택이 무한히 쌓이고, 여기 오는 길 자체가 작가 페이지뿐이라 뒤로 가면 그만이다.
+/// 작가 이름을 누르면 작가 페이지로 간다. 예전에는 이 길을 일부러 안 뒀다 — 여기 오는
+/// 길 자체가 작가 페이지뿐이라 뒤로 가면 그만이었다. 커뮤니티 탭 랜딩(작품 목록)이
+/// 생기면서 그 전제가 깨졌다 — 이제 작가 페이지를 거치지 않고 바로 여기로 올 수 있어서,
+/// 뒤로 가기가 작가 페이지로 이어지지 않는다.
 class WorkScreen extends ConsumerWidget {
   const WorkScreen({super.key, required this.contentId});
 
@@ -69,7 +72,7 @@ class _Body extends StatelessWidget {
         const SizedBox(height: 12),
         Text(work.title, style: theme.textTheme.headlineSmall),
         const SizedBox(height: 4),
-        Text(_byline(work), style: theme.textTheme.bodySmall),
+        _Byline(work: work),
         if (work.synopsis.isNotEmpty) ...[
           const SizedBox(height: 16),
           Text(work.synopsis, style: theme.textTheme.bodyMedium),
@@ -97,8 +100,29 @@ class _Body extends StatelessWidget {
   }
 }
 
-/// 작가 이름 · 2차 창작 여부(결정 22) · 평가. 목록과 같은 평가 문장을 쓴다.
-String _byline(CommunityWork work) {
+/// 작가 이름 · 2차 창작 여부(결정 22) · 평가 — 누르면 작가 페이지로. 목록과 같은
+/// 평가 문장을 쓴다.
+class _Byline extends StatelessWidget {
+  const _Byline({required this.work});
+
+  final CommunityWork work;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final text = Text(_line(work), style: theme.textTheme.bodySmall);
+    if (work.authorUid.isEmpty) return text;
+
+    return InkWell(
+      onTap: () => Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => AuthorScreen(authorUid: work.authorUid),
+      )),
+      child: text,
+    );
+  }
+}
+
+String _line(CommunityWork work) {
   final parts = <String>[];
   if (work.authorNickname.isNotEmpty) parts.add(work.authorNickname);
   if (work.isFanWork) parts.add('2차 창작');

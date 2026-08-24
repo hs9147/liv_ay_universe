@@ -69,19 +69,6 @@ class ReelsScreen extends StatelessWidget {
       );
 }
 
-/// 작가 페이지 · 작품 페이지. 공식/팬 2차 창작 출처 명시 (결정 22). 상시.
-class CommunityScreen extends StatelessWidget {
-  const CommunityScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) => const _SectionPlaceholder(
-        title: 'Community',
-        description: '작가 페이지 · 작품 페이지',
-        phase: '상시',
-        icon: Icons.people_outline,
-      );
-}
-
 /// 굿즈(POD, 수수료 10% + 예치금 재고 판단 — 결정 24) · 경매(D-i). Phase 2.
 class ShopScreen extends StatelessWidget {
   const ShopScreen({super.key});

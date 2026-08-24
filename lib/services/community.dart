@@ -80,6 +80,17 @@ class AuthorPage {
       );
 }
 
+/// 커뮤니티 탭 랜딩 — 작가 지정 없이 공개된 작품 최신순. 서버가 `author_page`와
+/// 같은 판정(`is_browsable`)을 쓰므로, 여기 없는 것은 작가 페이지에도 없다.
+final browseWorksProvider = FutureProvider<List<CommunityWork>>((ref) async {
+  final rows =
+      await ref.read(universeApiProvider).getList('/api/v1/community/works');
+  return rows
+      .cast<Map<String, dynamic>>()
+      .map(CommunityWork.fromJson)
+      .toList(growable: false);
+});
+
 final authorPageProvider =
     FutureProvider.family<AuthorPage, String>((ref, authorUid) async {
   final res = await ref
