@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'firebase_options.dart';
 import 'l10n/app_localizations.dart';
 import 'screens/home_shell.dart';
+import 'services/ui_locale.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -36,13 +37,15 @@ void main() async {
   runApp(const ProviderScope(child: UniverseApp()));
 }
 
-class UniverseApp extends StatelessWidget {
+class UniverseApp extends ConsumerWidget {
   const UniverseApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp(
       title: 'Liv-ay Universe',
+      // 화면 고지가 이 언어를 따른다. 기기 언어로 시작하고, 고른 적이 있으면 그것.
+      locale: ref.watch(uiLocaleProvider),
       // 지역화 계층 — 이걸 달지 않으면 `Localizations.localeOf`가 모두에게
       // 기본값 en_US를 돌려준다. 한국어 기기까지 영어를 보게 되는 자리다.
       localizationsDelegates: AppLocalizations.localizationsDelegates,

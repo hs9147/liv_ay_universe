@@ -32,6 +32,8 @@ dependencies:
   google_sign_in: ^7.2.0
   sign_in_with_apple: ^8.0.0
   crypto: ^3.0.7
+  # UI 언어 저장 — frontend와 동일 버전.
+  shared_preferences: ^2.5.5
 
 dev_dependencies:
   flutter_test:

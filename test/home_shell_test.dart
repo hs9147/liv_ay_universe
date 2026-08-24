@@ -5,6 +5,7 @@ import 'package:liv_ay_universe/screens/home_shell.dart';
 import 'package:liv_ay_universe/services/auth.dart';
 import 'package:liv_ay_universe/services/ebooks.dart';
 import 'package:liv_ay_universe/services/public_games.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/app.dart';
 
@@ -54,5 +55,20 @@ void main() {
 
     expect(find.byIcon(Icons.login), findsOneWidget);
     expect(find.byIcon(Icons.logout), findsNothing);
+  });
+
+  testWidgets('언어는 로그인하지 않아도 바꿀 수 있다', (tester) async {
+    // 둘러보기가 로그인 없이 되므로(결정 33) 언어를 계정 시트에 넣으면 로그인하지
+    // 않은 사람은 화면 언어를 못 바꾼다. 위 shell()은 로그아웃 상태를 준다.
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(shell());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.language));
+    await tester.pumpAndSettle();
+
+    // 언어 이름은 그 언어로 적는다 — 지금 화면이 무슨 언어든 자기 것을 찾는다.
+    expect(find.text('한국어'), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
   });
 }

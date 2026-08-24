@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liv_ay_universe/l10n/app_localizations.dart';
 import 'package:liv_ay_universe/main.dart';
@@ -14,10 +15,12 @@ void main() {
     // 셸을 띄우지 않고 앱이 만드는 MaterialApp만 본다. 통째로 띄우면 홈이
     // 네트워크·타이머를 걸어서, 확인하려는 것과 상관없는 이유로 실패한다.
     late Widget built;
-    await tester.pumpWidget(Builder(builder: (context) {
-      built = const UniverseApp().build(context);
-      return const SizedBox.shrink();
-    }));
+    await tester.pumpWidget(ProviderScope(
+      child: Consumer(builder: (context, ref, _) {
+        built = const UniverseApp().build(context, ref);
+        return const SizedBox.shrink();
+      }),
+    ));
 
     final app = built as MaterialApp;
     expect(app.localizationsDelegates, contains(AppLocalizations.delegate));

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../services/auth.dart';
+import '../services/ui_locale.dart';
 import 'books_screen.dart';
 import 'comment_settings_screen.dart';
 import 'community_landing_screen.dart';
@@ -107,6 +108,30 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         .showSnackBar(const SnackBar(content: Text('로그아웃했습니다.')));
   }
 
+  /// 언어 고르기 — **로그인과 무관하다.** 둘러보기가 로그인 없이 되므로(결정 33)
+  /// 계정 시트 안에 넣으면 로그인하지 않은 사람은 언어를 못 바꾼다.
+  Future<void> _language() async {
+    final current = ref.read(uiLocaleProvider).languageCode;
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final entry in _languageNames.entries)
+              ListTile(
+                title: Text(entry.value),
+                trailing: entry.key == current ? const Icon(Icons.check) : null,
+                onTap: () => Navigator.of(ctx).pop(entry.key),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked == null || picked == current) return;
+    await ref.read(uiLocaleProvider.notifier).setLocale(Locale(picked));
+  }
+
   @override
   Widget build(BuildContext context) {
     final signedIn = ref.watch(authUserProvider).value != null;
@@ -115,6 +140,11 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       appBar: AppBar(
         title: const Text('Liv-ay'),
         actions: [
+          IconButton(
+            onPressed: _language,
+            tooltip: 'Language',
+            icon: const Icon(Icons.language),
+          ),
           IconButton(
             onPressed: _account,
             tooltip: signedIn ? '로그아웃' : '로그인',
@@ -137,3 +167,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     );
   }
 }
+
+/// 언어 이름은 **그 언어로** 적는다 — 지금 화면이 무슨 언어든 자기 언어를 찾을 수
+/// 있어야 한다. 'Korean'이라고 적으면 영어를 읽는 사람만 찾는다.
+const _languageNames = {'ko': '한국어', 'en': 'English'};
