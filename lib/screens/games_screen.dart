@@ -4,16 +4,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/auth.dart';
+import '../services/game_host.dart';
 import '../services/public_games.dart';
 import 'author_screen.dart';
+import 'game_play_screen.dart';
 import 'sign_in_screen.dart';
 
 /// 게임 (VN 제외 — VN은 frontend 앱). Studio에서 작가가 공개로 전환한 보드게임이
 /// 여기 뜬다. 작업은 비공개가 기본이고, 발행만으로는 오지 않는다.
 ///
-/// 아직 실행은 못 한다: 정의를 받아 돌리는 것은 Unity as a Library 임베드(결정 26)
-/// 이후다. 목록이 먼저 있는 이유는, 무엇이 공개돼 있는지 보이지 않으면 공개 전환이
-/// 실제로 무슨 일을 하는지 확인할 방법이 없기 때문이다.
+/// 실행은 Unity as a Library 네이티브 임베드가 받는다(결정 26) — [GameHost]가 그
+/// 입구다. 임베드가 없는 빌드도 정상적으로 존재하므로, 그때는 실행 버튼을 내리고
+/// 이유를 적는다. 눌러 놓고 30초 뒤에 실패하는 것보다 낫다.
 class GamesScreen extends ConsumerWidget {
   const GamesScreen({super.key});
 
@@ -22,6 +24,9 @@ class GamesScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final games = ref.watch(publicGamesProvider);
     final theme = Theme.of(context);
+    // 아직 답이 오지 않았으면 없는 쪽으로 둔다. 없는데 있다고 그려서 누르게 하는 것이,
+    // 있는데 잠깐 안 보이는 것보다 나쁘다.
+    final embedded = ref.watch(gameHostAvailableProvider).value ?? false;
 
     return SafeArea(
       child: games.when(
@@ -48,10 +53,12 @@ class GamesScreen extends ConsumerWidget {
               separatorBuilder: (_, __) => const Divider(height: 1),
               itemBuilder: (context, i) {
                 if (i == list.length) {
+                  // 임베드가 있으면 할 말이 없다 — 버튼이 이미 말하고 있다.
+                  if (embedded) return const SizedBox.shrink();
                   return Padding(
                     padding: const EdgeInsets.all(16),
                     child: Text(
-                      l10n.unityLater,
+                      l10n.gameHostMissing,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodySmall,
                     ),
@@ -69,9 +76,19 @@ class GamesScreen extends ConsumerWidget {
                       : () => Navigator.of(context).push(MaterialPageRoute(
                             builder: (_) => AuthorScreen(authorUid: game.ownerUid),
                           )),
-                  trailing: TextButton(
-                    onPressed: () => _rate(context, ref, game),
-                    child: Text(l10n.rate),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextButton(
+                        onPressed: () => _rate(context, ref, game),
+                        child: Text(l10n.rate),
+                      ),
+                      if (embedded)
+                        FilledButton(
+                          onPressed: () => _play(context, ref, game),
+                          child: Text(l10n.play),
+                        ),
+                    ],
                   ),
                 );
               },
@@ -93,6 +110,21 @@ String _ratingLine(PublicGame game, AppLocalizations l10n) {
   }
   return l10n.ratingSummary(
       game.version, r.fun, r.function, r.difficulty, r.count);
+}
+
+/// 게임을 연다. 목록은 로그인 없이 읽히지만 패키지는 아니다 — Unity가 그 토큰으로
+/// 직접 받아 오므로, 없는 채로 보내면 서버가 401로 끊는다(F2에서 사유가 그대로
+/// 올라오는 것은 확인됐다). 여기서 먼저 로그인을 받는 이유는 그 왕복을 아끼려는 것이지,
+/// 누가 열 수 있는지를 대신 판정하려는 것이 아니다 — 그건 여전히 서버가 정한다.
+Future<void> _play(BuildContext context, WidgetRef ref, PublicGame game) async {
+  if (ref.read(authUserProvider).value == null) {
+    final signedIn = await Navigator.of(context)
+        .push<bool>(MaterialPageRoute(builder: (_) => const SignInScreen()));
+    if (signedIn != true || !context.mounted) return;
+  }
+  await Navigator.of(context).push(MaterialPageRoute(
+    builder: (_) => GamePlayScreen(gameId: game.gameId, name: game.name),
+  ));
 }
 
 Future<void> _rate(BuildContext context, WidgetRef ref, PublicGame game) async {

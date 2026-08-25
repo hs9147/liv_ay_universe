@@ -122,7 +122,10 @@ class AppLocalizations {
 
   // games
   String get noGames => _t('noGames');
-  String get unityLater => _t('unityLater');
+  // Unity 임베드가 이 빌드에 없을 때. 예전의 unityLater('임베드 이후에 됩니다')는
+  // 더 이상 사실이 아니다 — 임베드는 됐고, 없는 것은 이 빌드의 unityLibrary다.
+  String get gameHostMissing => _t('gameHostMissing');
+  String get play => _t('play');
   String get rate => _t('rate');
   String ratingNone(Object v) => _f('ratingNone', {'v': v});
   String ratingPending(Object v, Object count, Object remaining) => _f('ratingPending', {'v': v, 'count': count, 'remaining': remaining});
@@ -218,7 +221,8 @@ const Map<String, Map<String, String>> _l = {
 
     // games
     'noGames': '아직 공개된 게임이 없습니다.',
-    'unityLater': '실행은 Unity 임베드(Phase 3) 이후입니다.',
+    'gameHostMissing': '이 빌드에는 게임 실행 모듈이 없습니다.',
+    'play': '실행',
     'rate': '평가',
     'ratingNone': 'v{v} · 평가 없음',
     'ratingPending': 'v{v} · 평가 {count}명 · {remaining}명 더 모이면 공개',
@@ -311,7 +315,8 @@ const Map<String, Map<String, String>> _l = {
 
     // games
     'noGames': 'No games have been published yet.',
-    'unityLater': 'Playing arrives with the Unity embed (Phase 3).',
+    'gameHostMissing': 'This build has no game runtime.',
+    'play': 'Play',
     'rate': 'Rate',
     'ratingNone': 'v{v} · no ratings',
     'ratingPending': 'v{v} · {count} ratings · {remaining} more to reveal',
@@ -404,7 +409,8 @@ const Map<String, Map<String, String>> _l = {
 
     // games
     'noGames': '公開されたゲームはまだありません。',
-    'unityLater': 'プレイはUnity埋め込み（Phase 3）以降です。',
+    'gameHostMissing': 'このビルドにはゲーム実行モジュールがありません。',
+    'play': 'プレイ',
     'rate': '評価',
     'ratingNone': 'v{v}・評価なし',
     'ratingPending': 'v{v}・評価{count}件・あと{remaining}件で公開',
@@ -497,7 +503,8 @@ const Map<String, Map<String, String>> _l = {
 
     // games
     'noGames': '还没有公开的游戏。',
-    'unityLater': '运行需等待 Unity 嵌入（Phase 3）。',
+    'gameHostMissing': '此版本不包含游戏运行模块。',
+    'play': '运行',
     'rate': '评价',
     'ratingNone': 'v{v} · 暂无评价',
     'ratingPending': 'v{v} · {count} 人评价 · 再有 {remaining} 人即公开',

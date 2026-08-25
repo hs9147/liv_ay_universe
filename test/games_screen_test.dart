@@ -2,12 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liv_ay_universe/screens/games_screen.dart';
+import 'package:liv_ay_universe/services/game_host.dart';
 import 'package:liv_ay_universe/services/public_games.dart';
 
 import 'support/app.dart';
 
-Widget _screen(List<PublicGame> games) => ProviderScope(
-      overrides: [publicGamesProvider.overrideWith((ref) async => games)],
+/// [embedded]는 Unity as a Library가 이 빌드에 들어 있는지다 — 실행 버튼이 있고
+/// 없고가 여기서 갈린다. 기본값이 false인 이유는 검사 환경에 Unity가 없기 때문이고,
+/// 화면의 기본값이 false인 이유와 같다.
+Widget _screen(List<PublicGame> games, {bool embedded = false}) => ProviderScope(
+      overrides: [
+        publicGamesProvider.overrideWith((ref) async => games),
+        gameHostAvailableProvider.overrideWith((ref) async => embedded),
+      ],
       child: testApp(Scaffold(body: GamesScreen())),
     );
 
@@ -144,5 +151,38 @@ void main() {
 
   test('한 번도 안 매긴 게임은 3/3/3으로 시트를 연다', () {
     expect(initialRatingScores(const MyRating()), {'fun': 3, 'function': 3, 'difficulty': 3});
+  });
+
+  testWidgets('임베드가 없으면 실행 버튼을 내리고 이유를 적는다', (tester) async {
+    // 눌러 놓고 30초 뒤에 실패하는 것보다, 왜 못 누르는지 먼저 말하는 편이 낫다.
+    await tester.pumpWidget(_screen(const [
+      PublicGame(gameId: 'bg_1', name: '우물고누', version: 1),
+    ]));
+    await tester.pumpAndSettle();
+
+    expect(find.text('실행'), findsNothing);
+    expect(find.text('이 빌드에는 게임 실행 모듈이 없습니다.'), findsOneWidget);
+  });
+
+  testWidgets('임베드가 있으면 게임마다 실행 버튼이 선다', (tester) async {
+    await tester.pumpWidget(_screen(const [
+      PublicGame(gameId: 'bg_1', name: '우물고누', version: 1),
+      PublicGame(gameId: 'bg_2', name: '장기', version: 1),
+    ], embedded: true));
+    await tester.pumpAndSettle();
+
+    expect(find.text('실행'), findsNWidgets(2));
+    // 버튼이 있으면 안내 문구는 할 말이 없다.
+    expect(find.text('이 빌드에는 게임 실행 모듈이 없습니다.'), findsNothing);
+  });
+
+  testWidgets('평가는 임베드와 무관하게 남는다', (tester) async {
+    // 실행을 붙이면서 평가를 밀어내지 않았는지 본다 — 둘은 다른 기능이다.
+    await tester.pumpWidget(_screen(const [
+      PublicGame(gameId: 'bg_1', name: '우물고누', version: 1),
+    ], embedded: true));
+    await tester.pumpAndSettle();
+
+    expect(find.text('평가'), findsOneWidget);
   });
 }
