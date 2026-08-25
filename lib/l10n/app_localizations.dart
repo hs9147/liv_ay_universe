@@ -50,6 +50,21 @@ class AppLocalizations {
   String _t(String key) =>
       _l[locale.languageCode]?[key] ?? _l['ko']![key] ?? key;
 
+  /// 서버 에러 코드를 화면 언어로. **모르는 코드면 null이다** — 그때는 부르는 쪽이
+  /// 원문을 남긴다. 여기서 "알 수 없는 오류"로 덮으면, 서버가 새 코드를 내보내기
+  /// 시작해도 아무도 눈치채지 못한다.
+  ///
+  /// `_t`와 달리 키를 그대로 돌려주지 않는 이유도 그것이다 — 화면에
+  /// `error_STUDIO_BOARDGAME_NOT_PUBLISHED`가 뜨는 것보다 부르는 쪽의 말이 낫다.
+  String? errorMessageOrNull(String code, [Map<String, dynamic> params = const {}]) {
+    final key = 'error_$code';
+    final template = _l[locale.languageCode]?[key] ?? _l['ko']?[key];
+    if (template == null) return null;
+    var s = template;
+    params.forEach((k, v) => s = s.replaceAll('{$k}', '$v'));
+    return s;
+  }
+
   /// 자리를 채운 문구. 치환 자리는 `{이름}`이다 — 언어마다 어순이 달라서
   /// 위치가 아니라 이름으로 꽂아야 한다("$count명 · $remaining명"과
   /// "$remaining more · $count ratings"의 순서가 다르다).
@@ -79,6 +94,7 @@ class AppLocalizations {
   String get cancel => _t('cancel');
 
   // 가입 — frontend와 같은 구성(총괄 확정 2026-08). 필드도 규칙도 저쪽과 같다.
+  String get commentSendFailed => _t('commentSendFailed');
   String get signupTitle => _t('signupTitle');
   String get signupDescription => _t('signupDescription');
   String get signupNickname => _t('signupNickname');
@@ -197,6 +213,24 @@ const Map<String, Map<String, String>> _l = {
     // 공통
     'retry': '다시 시도',
     'cancel': '취소',
+    // 서버 에러 코드 — universe가 부르는 라우트에서 실제로 나오는 것만 둔다.
+    // 목록에 없는 코드는 null이 되고, 부르는 쪽 문구가 남는다.
+    'error_STUDIO_BOARDGAME_NOT_FOUND': '게임을 찾을 수 없습니다.',
+    'error_STUDIO_BOARDGAME_NOT_PUBLISHED': '아직 공개되지 않은 게임입니다.',
+    'error_STUDIO_BOARDGAME_CONFLICT': '게임이 그 사이에 바뀌었습니다. 다시 열어 주세요.',
+    'error_STUDIO_BOARDGAME_INVALID': '게임 정의가 올바르지 않습니다.',
+    'error_CONTENT_NOT_FOUND': '콘텐츠를 찾을 수 없습니다.',
+    'error_EBOOK_NOT_FOUND': '전자책을 찾을 수 없습니다.',
+    'error_COMIC_NOT_FOUND': '웹툰을 찾을 수 없습니다.',
+    'error_REEL_NOT_FOUND': '영상을 찾을 수 없습니다.',
+    'error_COMMENT_NOT_FOUND': '이미 사라진 글입니다.',
+    'error_COMMENT_TOO_LONG': '덧글이 너무 깁니다.',
+    'error_COMMENTS_DISABLED': '이 작품은 댓글을 받지 않습니다.',
+    'error_NAME_MODERATION_BLOCKED': '사용할 수 없는 닉네임입니다.',
+    'error_ACCOUNT_SUSPENDED': '계정이 영구 정지되었습니다.',
+    'error_NETWORK_UNAVAILABLE': '서버와 연결할 수 없습니다.',
+    'error_CONNECTION_TIMEOUT': '연결 시간이 초과되었습니다.',
+    'commentSendFailed': '덧글을 보내지 못했습니다.',
     'signupTitle': '가입 정보',
     'signupDescription': '처음 오셨네요. 아래를 채우면 계정이 만들어집니다.',
     'signupNickname': '닉네임',
@@ -310,6 +344,22 @@ const Map<String, Map<String, String>> _l = {
     // 공통
     'retry': 'Retry',
     'cancel': 'Cancel',
+    'error_STUDIO_BOARDGAME_NOT_FOUND': 'That game could not be found.',
+    'error_STUDIO_BOARDGAME_NOT_PUBLISHED': 'That game is not public yet.',
+    'error_STUDIO_BOARDGAME_CONFLICT': 'The game changed in the meantime. Please open it again.',
+    'error_STUDIO_BOARDGAME_INVALID': 'That game definition is not valid.',
+    'error_CONTENT_NOT_FOUND': 'That content could not be found.',
+    'error_EBOOK_NOT_FOUND': 'That ebook could not be found.',
+    'error_COMIC_NOT_FOUND': 'That comic could not be found.',
+    'error_REEL_NOT_FOUND': 'That video could not be found.',
+    'error_COMMENT_NOT_FOUND': 'That comment is already gone.',
+    'error_COMMENT_TOO_LONG': 'That comment is too long.',
+    'error_COMMENTS_DISABLED': 'This work does not take comments.',
+    'error_NAME_MODERATION_BLOCKED': 'That nickname cannot be used.',
+    'error_ACCOUNT_SUSPENDED': 'This account has been permanently suspended.',
+    'error_NETWORK_UNAVAILABLE': 'Cannot reach the server.',
+    'error_CONNECTION_TIMEOUT': 'The connection timed out.',
+    'commentSendFailed': 'Could not send your comment.',
     'signupTitle': 'Create your account',
     'signupDescription': 'First time here. Fill this in and your account is made.',
     'signupNickname': 'Nickname',
@@ -423,6 +473,22 @@ const Map<String, Map<String, String>> _l = {
     // 공통
     'retry': '再試行',
     'cancel': 'キャンセル',
+    'error_STUDIO_BOARDGAME_NOT_FOUND': 'ゲームが見つかりません。',
+    'error_STUDIO_BOARDGAME_NOT_PUBLISHED': 'まだ公開されていないゲームです。',
+    'error_STUDIO_BOARDGAME_CONFLICT': 'ゲームがその間に変わりました。もう一度開いてください。',
+    'error_STUDIO_BOARDGAME_INVALID': 'ゲーム定義が正しくありません。',
+    'error_CONTENT_NOT_FOUND': 'コンテンツが見つかりません。',
+    'error_EBOOK_NOT_FOUND': '電子書籍が見つかりません。',
+    'error_COMIC_NOT_FOUND': 'ウェブトゥーンが見つかりません。',
+    'error_REEL_NOT_FOUND': '動画が見つかりません。',
+    'error_COMMENT_NOT_FOUND': 'その投稿はすでにありません。',
+    'error_COMMENT_TOO_LONG': 'コメントが長すぎます。',
+    'error_COMMENTS_DISABLED': 'この作品はコメントを受け付けていません。',
+    'error_NAME_MODERATION_BLOCKED': '使用できないニックネームです。',
+    'error_ACCOUNT_SUSPENDED': 'アカウントが永久停止されました。',
+    'error_NETWORK_UNAVAILABLE': 'サーバーに接続できません。',
+    'error_CONNECTION_TIMEOUT': '接続がタイムアウトしました。',
+    'commentSendFailed': 'コメントを送信できませんでした。',
     'signupTitle': '登録情報',
     'signupDescription': 'はじめまして。以下を入力するとアカウントが作成されます。',
     'signupNickname': 'ニックネーム',
@@ -536,6 +602,22 @@ const Map<String, Map<String, String>> _l = {
     // 공통
     'retry': '重试',
     'cancel': '取消',
+    'error_STUDIO_BOARDGAME_NOT_FOUND': '找不到该游戏。',
+    'error_STUDIO_BOARDGAME_NOT_PUBLISHED': '该游戏尚未公开。',
+    'error_STUDIO_BOARDGAME_CONFLICT': '游戏在此期间已更改，请重新打开。',
+    'error_STUDIO_BOARDGAME_INVALID': '游戏定义无效。',
+    'error_CONTENT_NOT_FOUND': '找不到该内容。',
+    'error_EBOOK_NOT_FOUND': '找不到该电子书。',
+    'error_COMIC_NOT_FOUND': '找不到该漫画。',
+    'error_REEL_NOT_FOUND': '找不到该视频。',
+    'error_COMMENT_NOT_FOUND': '该内容已不存在。',
+    'error_COMMENT_TOO_LONG': '评论过长。',
+    'error_COMMENTS_DISABLED': '该作品不接受评论。',
+    'error_NAME_MODERATION_BLOCKED': '该昵称无法使用。',
+    'error_ACCOUNT_SUSPENDED': '账号已被永久停用。',
+    'error_NETWORK_UNAVAILABLE': '无法连接服务器。',
+    'error_CONNECTION_TIMEOUT': '连接超时。',
+    'commentSendFailed': '评论发送失败。',
     'signupTitle': '注册信息',
     'signupDescription': '初次见面。填写以下内容即可创建账号。',
     'signupNickname': '昵称',

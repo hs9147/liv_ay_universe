@@ -59,7 +59,7 @@ class _CommentSectionState extends ConsumerState<CommentSection> {
       _controller.clear();
       ref.invalidate(commentsProvider(widget.target));
     } catch (e) {
-      _say(commentFailureMessage(e));
+      if (mounted) _say(commentFailureMessage(context, e));
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -83,7 +83,7 @@ class _CommentSectionState extends ConsumerState<CommentSection> {
       await deleteComment(ref.read(universeApiProvider), comment.commentId);
       ref.invalidate(commentsProvider(widget.target));
     } catch (e) {
-      _say(commentFailureMessage(e));
+      if (mounted) _say(commentFailureMessage(context, e));
     }
   }
 

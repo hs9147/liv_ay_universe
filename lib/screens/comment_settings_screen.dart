@@ -31,7 +31,7 @@ class _CommentSettingsScreenState extends ConsumerState<CommentSettingsScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(commentFailureMessage(e))));
+            .showSnackBar(SnackBar(content: Text(commentFailureMessage(context, e))));
       }
     } finally {
       if (mounted) setState(() => _saving = false);

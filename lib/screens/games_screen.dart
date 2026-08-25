@@ -1,8 +1,8 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_localizations.dart';
+import '../services/api_client.dart';
 import '../services/auth.dart';
 import '../services/game_host.dart';
 import '../services/public_games.dart';
@@ -151,7 +151,7 @@ Future<void> _rate(BuildContext context, WidgetRef ref, PublicGame game) async {
     context: context,
     builder: (_) => _RatingSheet(name: game.name, initial: mine),
   );
-  if (scores == null) return;
+  if (scores == null || !context.mounted) return;
 
   final l10n = AppLocalizations.of(context);
   String? failure;
@@ -163,18 +163,13 @@ Future<void> _rate(BuildContext context, WidgetRef ref, PublicGame game) async {
       function: scores['function']!,
       difficulty: scores['difficulty']!,
     );
-  } on DioException catch (e) {
-    // 작가는 자기 게임에 못 매기고(403), 비공개가 된 게임은 사라진다(404). 어느 쪽이든
-    // 판단은 서버가 했고, 화면은 그 결과를 전할 뿐이다.
-    //
-    // 위에서 로그인을 확인하고 왔는데도 401/422가 오는 경우가 있다 — 토큰이 만료됐거나
-    // 다른 기기에서 로그아웃된 것이다. 그때는 이유를 바꿔 말한다.
-    final status = e.response?.statusCode;
-    failure = (status == 401 || status == 422)
-        ? l10n.sessionExpired
+  } catch (e) {
+    // 작가는 자기 게임에 못 매기고, 비공개가 된 게임은 사라진다. 어느 쪽이든 판단은
+    // 서버가 했고 화면은 그 결과를 전할 뿐이다 — 상태 번호를 여기서 다시 해석하지
+    // 않는다(그 순서는 failureMessage 한 자리에 있다).
+    failure = context.mounted
+        ? failureMessage(context, e, l10n.ratingSendFailed)
         : l10n.ratingSendFailed;
-  } catch (_) {
-    failure = l10n.ratingSendFailed;
   }
   if (!context.mounted) return;
   if (failure != null) {

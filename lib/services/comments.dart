@@ -1,6 +1,7 @@
-import 'package:dio/dio.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/app_localizations.dart';
 import 'api_client.dart';
 import 'public_games.dart' show universeApiProvider;
 
@@ -115,20 +116,8 @@ Future<CommentSettings> saveCommentSettings(
 
 /// 왜 못 썼는지. 서버가 코드로 답하고, 화면은 그걸 사람 말로 옮긴다.
 ///
-/// 401·422는 "로그인했는데도" 나올 수 있다 — 토큰이 만료됐거나 다른 기기에서
-/// 로그아웃된 것이다. 평가 화면과 같은 판단이라 문구도 같게 둔다.
-String commentFailureMessage(Object error) {
-  if (error is DioException) {
-    final status = error.response?.statusCode;
-    final data = error.response?.data;
-    final detail = data is Map ? data['detail'] : null;
-    final code = detail is Map ? detail['code'] : null;
-    if (code == 'COMMENTS_DISABLED') return '작가가 덧글을 받지 않습니다.';
-    if (code == 'COMMENT_TOO_LONG') return '덧글이 너무 깁니다.';
-    if (status == 401 || status == 422) {
-      return '로그인이 만료되었습니다. 다시 로그인해 주세요.';
-    }
-    if (status == 404) return '이미 사라진 글입니다.';
-  }
-  return '덧글을 보내지 못했습니다.';
-}
+/// 코드를 여기서 다시 파싱하지 않는다 — 인터셉터가 이미 [ApiException]으로 만들었고,
+/// 상태 번호 해석(401·422 = 로그인 만료)도 [failureMessage]에 한 자리로 모았다.
+/// 화면마다 같은 판단을 되풀이하면 한 곳만 고쳤을 때 갈린다.
+String commentFailureMessage(BuildContext context, Object error) =>
+    failureMessage(context, error, AppLocalizations.of(context).commentSendFailed);

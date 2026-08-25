@@ -2,6 +2,77 @@ import 'dart:math';
 
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/widgets.dart';
+
+import '../l10n/app_localizations.dart';
+
+/// 서버가 준 실패. **코드를 잃지 않는다.**
+///
+/// 백엔드는 실패를 `detail: {"code": "...", "params": {...}}`로 준다(`app/core/errors.py`).
+/// 그 코드를 버리고 상태 번호만 남기면 화면은 401·404·422를 각각 무슨 뜻인지 모른 채
+/// "실패했습니다"로 덮게 된다 — 지금까지 화면마다 상태 번호를 직접 해석하던 자리가
+/// 그래서 생겼다.
+///
+/// **문구를 여기서 만들지 않는다.** 코드만 들고 다니고, 사람이 읽을 말은 화면이
+/// [localizedMessage]로 만든다. 서버 문구를 그대로 쓰면 언어가 서버 로케일에 묶인다.
+class ApiException implements Exception {
+  const ApiException(this.status, this.message, {this.code, this.params = const {}});
+
+  /// HTTP 상태. 네트워크가 아예 안 닿았으면 0이다.
+  final int status;
+
+  /// 코드에 대응하는 문구가 없을 때 쓰는 최후의 말. 서버 원문이거나 코드 자체다.
+  final String message;
+
+  /// `detail.code`. 없으면 구조화되지 않은 실패다.
+  final String? code;
+
+  /// 문구에 끼워 넣을 값들(`{name}` 같은 자리).
+  final Map<String, dynamic> params;
+
+  /// 이 코드를 화면 언어로 옮긴다. 모르는 코드면 [message]가 남는다 —
+  /// **모르는 실패를 조용히 삼키지 않는다.**
+  String localizedMessage(BuildContext context) {
+    final c = code;
+    if (c == null) return message;
+    return AppLocalizations.of(context).errorMessageOrNull(c, params) ?? message;
+  }
+
+  @override
+  String toString() => 'ApiException($status, ${code ?? "-"}, $message)';
+}
+
+/// [DioException]에서 [ApiException]을 꺼낸다. 없으면 null — 그때는 부르는 쪽이
+/// 자기 말로 실패를 설명해야 한다.
+ApiException? apiExceptionOf(Object? e) =>
+    e is DioException && e.error is ApiException ? e.error as ApiException : null;
+
+/// 실패 하나를 화면에 쓸 한 문장으로. 화면마다 상태 번호를 다시 해석하지 않도록
+/// 순서를 여기 한 자리에 둔다:
+///
+/// 1. **서버가 준 코드** — 아는 코드면 그 말이 가장 정확하다.
+/// 2. **401·422** — 로그인하고 왔는데도 나온다면 토큰이 만료됐거나 다른 기기에서
+///    로그아웃된 것이다. "실패했습니다"로 덮으면 사용자가 할 수 있는 일(다시 로그인)을
+///    알 수 없다.
+/// 3. [fallback] — 그 동작에서만 할 수 있는 말(평가를 못 보냈다, 덧글을 못 썼다).
+///
+/// 모르는 코드를 여기서 "알 수 없는 오류"로 만들지 않는다. 서버가 새 코드를
+/// 내보내기 시작해도 아무도 눈치채지 못하게 되기 때문이다.
+String failureMessage(BuildContext context, Object error, String fallback) {
+  final api = apiExceptionOf(error);
+  if (api == null) return fallback;
+
+  final code = api.code;
+  if (code != null) {
+    final localized =
+        AppLocalizations.of(context).errorMessageOrNull(code, api.params);
+    if (localized != null) return localized;
+  }
+  if (api.status == 401 || api.status == 422) {
+    return AppLocalizations.of(context).sessionExpired;
+  }
+  return fallback;
+}
 
 /// 백엔드 API 클라이언트 — 모든 데이터 접근은 backend 경유.
 /// Supabase 직접 접근 금지 (결정 15-4 — 필요성은 G6 모니터링).
@@ -78,7 +149,53 @@ class ApiClient {
           }
         }
 
-        handler.next(e);
+        // ── 서버가 준 실패를 코드째 싣는다 ──
+        final detail = e.response?.data is Map
+            ? (e.response!.data as Map)['detail']
+            : null;
+        if (detail is Map && detail['code'] is String) {
+          final code = detail['code'] as String;
+          return handler.reject(DioException(
+            requestOptions: req,
+            response: e.response,
+            error: ApiException(
+              e.response?.statusCode ?? 500,
+              code,
+              code: code,
+              params: detail['params'] is Map
+                  ? Map<String, dynamic>.from(detail['params'] as Map)
+                  : const {},
+            ),
+          ));
+        }
+
+        // 응답이 없는 실패도 코드로 만든다. 화면이 "왜"를 물을 자리를 남긴다.
+        if (e.response == null) {
+          final timeout = e.type == DioExceptionType.connectionTimeout ||
+              e.type == DioExceptionType.receiveTimeout;
+          return handler.reject(DioException(
+            requestOptions: req,
+            error: ApiException(
+              0,
+              timeout ? 'CONNECTION_TIMEOUT' : 'NETWORK_UNAVAILABLE',
+              code: timeout ? 'CONNECTION_TIMEOUT' : 'NETWORK_UNAVAILABLE',
+            ),
+          ));
+        }
+
+        // **코드가 없는 HTTP 실패도 감싼다.** 여기서 그냥 흘려보내면 화면은 상태
+        // 번호를 볼 방법이 없고, 401을 "로그인이 만료됐다"로 말해 주는 자리가 죽는다
+        // — 서버가 모든 실패에 코드를 싣는 것은 아니다.
+        final raw = e.response?.data;
+        final rawDetail = raw is Map ? raw['detail'] : null;
+        return handler.reject(DioException(
+          requestOptions: req,
+          response: e.response,
+          error: ApiException(
+            e.response?.statusCode ?? 0,
+            rawDetail is String ? rawDetail : (e.message ?? 'request failed'),
+          ),
+        ));
       },
     ));
   }
