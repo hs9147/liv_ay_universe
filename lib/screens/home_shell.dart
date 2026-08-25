@@ -8,6 +8,7 @@ import 'comment_settings_screen.dart';
 import 'community_landing_screen.dart';
 import 'games_screen.dart';
 import 'my_books_screen.dart';
+import 'reels_screen.dart';
 import 'section_screens.dart';
 import 'sign_in_screen.dart';
 

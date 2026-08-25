@@ -34,6 +34,9 @@ dependencies:
   crypto: ^3.0.7
   # UI 언어 저장 — frontend와 동일 버전.
   shared_preferences: ^2.5.5
+  # 쇼츠 재생 — frontend inline_video_player.dart와 같은 패키지·같은 버전
+  # (공유 패키지 추출 전까지 버전 정합 유지).
+  video_player: ^2.11.1
 
 dev_dependencies:
   flutter_test:

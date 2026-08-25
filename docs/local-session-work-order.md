@@ -109,8 +109,8 @@
 
 | 항목 | 왜 |
 |---|---|
-| **community 탭 랜딩 목록** | 작품 목록은 app-api `/content/list`와 **같은 스키마**다. 여기에 두 번째 목록을 만들면 결정 32가 막는 상태가 된다. 선행 작업은 `content_service.get_content_list`를 `community_service.is_browsable`로 모으는 것이고, 그건 출시 임박한 app-api를 건드리므로 총괄 결정 사항이다. 지금 작가 페이지에 닿는 길은 게임 목록뿐이고, 그건 의도된 상태다 |
-| **books / reels** | 발행 경로가 **D-f 미결**이다. 스키마가 정해지기 전에 짓는 화면은 추측이다 |
+| ~~**community 탭 랜딩 목록**~~ | **해소됨** — `/community/works`와 `community_landing_screen.dart`가 섰다. 아래는 당시 판단 기록이다. 작품 목록은 app-api `/content/list`와 **같은 스키마**다. 여기에 두 번째 목록을 만들면 결정 32가 막는 상태가 된다. 선행 작업은 `content_service.get_content_list`를 `community_service.is_browsable`로 모으는 것이고, 그건 출시 임박한 app-api를 건드리므로 총괄 결정 사항이다. 지금 작가 페이지에 닿는 길은 게임 목록뿐이고, 그건 의도된 상태다 |
+| ~~**books / reels**~~ | ~~발행 경로가 **D-f 미결**이다~~ — **해소됨(2026-08).** D-f가 클라이언트 업로드로 정해졌고, studio가 웹툰·쇼츠를 발행한다. universe 읽기 경로(`/comics`·`/reels`)와 화면도 붙었다. **이 표를 읽고 멈추지 말 것** |
 | **shop · 지갑** | Phase 2. 재화는 app-api를 직접 부르고(결정 31), 그 두 번째 클라이언트는 shop을 지을 때 만든다. **부르는 곳이 생기기 전에 미리 만들지 않는다** |
 | **게임 실행** | Unity as a Library 임베드(결정 26)는 별건이고 Unity 빌드 산출물이 필요하다 |
 | **익명 로그인** | frontend에는 있지만 universe에는 넣지 않았다. 재설치로 새로 만들 수 있는 신원은 결정 29·30을 무의미하게 만든다 |

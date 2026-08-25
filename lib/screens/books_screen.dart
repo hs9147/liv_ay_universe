@@ -1,25 +1,46 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../services/comics.dart';
 import '../services/ebooks.dart';
+import 'comic_reader_screen.dart';
 import 'content_notice.dart';
 import 'ebook_reader_screen.dart';
 
-/// Books 탭 — 공개된 전자책을 최신순으로 (총괄 확정 2026-08).
+/// Books 탭 — 전자책과 웹툰이 나란히 선다.
 ///
-/// 지금까지 이 탭은 자리표시자였다. studio가 만든 전자책이 여기서 처음 읽힌다 —
-/// 이 화면이 studio 산출물과 universe를 잇는 첫 번째 실제 연결이다.
+/// **한 목록으로 섞지 않는다.** 읽는 방식이 다르다 — 전자책은 장을 넘기고 웹툰은
+/// 이어 본다. 섞으면 무엇을 여는지 눌러 봐야 알게 된다.
 ///
-/// 웹툰·코믹스는 아직 여기 없다. 그쪽 산출물은 텍스트가 아니라 이미지·구성이라
-/// D-f(서버 렌더 vs 클라 업로드)가 정해져야 한다 — 전자책은 그 결정이 필요 없었다.
-class BooksScreen extends ConsumerWidget {
+/// D-f(서버 렌더 대 클라이언트 업로드)가 해소되면서(총괄 2026-08) 웹툰이 들어왔다.
+/// studio가 브라우저에서 페이지를 구워 올리고, 여기서 읽힌다.
+class BooksScreen extends StatelessWidget {
   const BooksScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => const DefaultTabController(
+        length: 2,
+        child: SafeArea(
+          child: Column(
+            children: [
+              TabBar(tabs: [Tab(text: '전자책'), Tab(text: '웹툰')]),
+              Expanded(
+                child: TabBarView(children: [_EbookShelf(), _ComicShelf()]),
+              ),
+            ],
+          ),
+        ),
+      );
+}
+
+class _EbookShelf extends ConsumerWidget {
+  const _EbookShelf();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final books = ref.watch(browseEbooksProvider);
 
-    return SafeArea(
+    return SizedBox.expand(
       child: books.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
@@ -74,6 +95,78 @@ class BooksScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _ComicShelf extends ConsumerWidget {
+  const _ComicShelf();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final comics = ref.watch(browseComicsProvider);
+
+    return SizedBox.expand(
+      child: comics.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Text('목록을 불러오지 못했습니다.'),
+              TextButton(
+                onPressed: () => ref.invalidate(browseComicsProvider),
+                child: const Text('다시 시도'),
+              ),
+            ],
+          ),
+        ),
+        data: (list) {
+          if (list.isEmpty) {
+            return const Center(child: Text('아직 공개된 웹툰이 없습니다.'));
+          }
+          return RefreshIndicator(
+            onRefresh: () async => ref.invalidate(browseComicsProvider),
+            child: ListView.separated(
+              itemCount: list.length,
+              separatorBuilder: (_, __) => const Divider(height: 1),
+              itemBuilder: (context, i) {
+                final comic = list[i];
+                return ListTile(
+                  leading: comic.thumbnailUrl == null
+                      ? const Icon(Icons.auto_stories_outlined)
+                      : Image.network(
+                          comic.thumbnailUrl!,
+                          width: 40,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) =>
+                              const Icon(Icons.auto_stories_outlined),
+                        ),
+                  title: Text(comic.title),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(comicLine(comic)),
+                      ContentNotice(provenance: comic.aiProvenance, dense: true),
+                    ],
+                  ),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => ComicReaderScreen(contentId: comic.contentId),
+                  )),
+                );
+              },
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+String comicLine(Comic comic) {
+  final parts = <String>[];
+  if (comic.authorNickname.isNotEmpty) parts.add(comic.authorNickname);
+  parts.add('${comic.pageCount}장');
+  return parts.join(' · ');
 }
 
 String _line(Ebook book) {

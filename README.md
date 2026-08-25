@@ -6,8 +6,8 @@
 
 | 섹션 | 내용 | Phase |
 |------|------|-------|
-| **books** | 전자책 · 웹툰 · 코믹스 | 1 (전자책) · 2 (웹툰/코믹스) |
-| **reels** | 애니화 · 실사화 | 4 |
+| **books** | 전자책 · 웹툰 · 코믹스 | **실장** (전자책·웹툰) |
+| **reels** | 애니화 · 실사화 | **실장** (목록·재생) |
 | **games** | 게임 (**VN 제외** — VN은 frontend) | 3 |
 | **community** | 작가 페이지 · 작품 페이지 | 상시 |
 | **shop** | 굿즈 판매 · 경매 | 2 |
@@ -26,7 +26,9 @@ lib/
   main.dart              # Firebase 초기화 + ProviderScope (frontend 패턴)
   screens/
     home_shell.dart      # 5-섹션 하단 탭 셸
-    section_screens.dart # 섹션 플레이스홀더 (Phase 라벨)
+    books_screen.dart    # 전자책·웹툰 두 서가
+    reels_screen.dart    # 쇼츠 목록·재생
+    section_screens.dart # 남은 자리표시자 (shop)
   services/
     api_client.dart      # dio + Firebase ID 토큰 — backend 경유 전용 (아직 화면에서 미사용)
 test/
@@ -44,14 +46,21 @@ flutter test
 flutter run
 ```
 
-> ⚠️ 본 스캐폴드는 Flutter 툴체인이 없는 환경에서 작성됨 — `flutter analyze/test` 미검증. 첫 로컬 체크아웃에서 위 명령으로 검증할 것.
->
-> **①이 없으면 `flutter run`이 불가능하다** — 현재 저장소에는 `lib/`·`test/`·`pubspec.yaml`만 있고 플랫폼 폴더가 없다.
-> **②의 `firebase_crashlytics: 5.2.3`은 pub.dev 제약 확인 후 고정한 값**(이 버전의 firebase_core 제약 = `^4.10.0`, frontend가 잠근 core와 일치). 다만 `pub get` 자체는 이 환경에서 실행하지 못했다.
-> `flutter create .`가 기존 파일을 덮지 않도록 실행 후 `git status`로 확인하고, `lib/main.dart`가 바뀌었으면 되돌릴 것.
+> **①·③은 이미 끝났다** — `android/`·`ios/`와 `firebase_options.dart`가 저장소에 있다(2026-08 로컬 세션).
+> 지금 `flutter create .`를 다시 돌리면 기존 파일을 덮어쓸 수 있으니 **돌리지 말 것.**
+> 새 체크아웃에서는 `flutter pub get` → `flutter test`부터 하면 된다.
 
 ## 미결 (착수 게이트)
 
-- **D-f** books/reels 발행 경로(서버 렌더 vs 업로드+검증) — Phase 2 전
 - **D-g** 팬 2차 창작 권리(법무) — Phase 2 전 · **D-h** 예치금 지갑 · **D-i** 경매 상세
-- 공유 패키지 추출 범위(frontend ↔ universe) — books 실장 착수 시
+- 공유 패키지 추출 범위(frontend ↔ universe) — **지금이 그 시점이다.** books가 실장됐고,
+  두 앱의 `api_client.dart`가 서로 다르게 자라고 있다(frontend에 media 라우팅·
+  Idempotency 처리가 들어갔고 여기엔 없다). 미룰수록 격차가 벌어진다.
+- **게임 실행** — Unity as a Library 임베드(결정 26). Unity 빌드 산출물이 필요하다.
+
+### 해소된 것
+
+- **D-f** books/reels 발행 경로 — **해소**(총괄 2026-08). 컴퓨팅은 클라이언트에서 한다:
+  브라우저가 웹툰 페이지·쇼츠 영상을 구워 서명 URL로 올리고, 서버는 받은 것을 검증한다
+  (`upload_grant_service`). universe 쪽 읽기 경로도 붙었다 — `/comics`·`/reels`.
+- **community 탭 랜딩 목록** — 해소. `/community/works`와 `community_landing_screen.dart`.

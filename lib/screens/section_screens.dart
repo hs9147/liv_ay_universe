@@ -43,19 +43,6 @@ class _SectionPlaceholder extends StatelessWidget {
   }
 }
 
-/// 애니화·실사화 (Phase 4). 사건(event) 단위 영상 구성 — v3.0 §2.3.
-class ReelsScreen extends StatelessWidget {
-  const ReelsScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) => const _SectionPlaceholder(
-        title: 'Reels',
-        description: '애니화 · 실사화',
-        phase: 'Phase 4',
-        icon: Icons.movie_outlined,
-      );
-}
-
 /// 굿즈(POD, 수수료 10% + 예치금 재고 판단 — 결정 24) · 경매(D-i). Phase 2.
 class ShopScreen extends StatelessWidget {
   const ShopScreen({super.key});
