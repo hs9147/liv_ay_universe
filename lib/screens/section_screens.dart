@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 
 /// 섹션 플레이스홀더 — Phase별 실장 전 골격 (universe/monetization §1·§5).
 class _SectionPlaceholder extends StatelessWidget {
@@ -48,9 +49,9 @@ class ShopScreen extends StatelessWidget {
   const ShopScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => const _SectionPlaceholder(
+  Widget build(BuildContext context) => _SectionPlaceholder(
         title: 'Shop',
-        description: '굿즈 판매 · 경매',
+        description: AppLocalizations.of(context).shopDescription,
         phase: 'Phase 2',
         icon: Icons.storefront_outlined,
       );

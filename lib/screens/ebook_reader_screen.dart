@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/app_localizations.dart';
 import '../services/ebooks.dart';
 import 'content_notice.dart';
 
@@ -16,10 +17,11 @@ class EbookReaderScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final page = ref.watch(ebookProvider(contentId));
 
     return Scaffold(
-      appBar: AppBar(title: Text(page.value?.book.title ?? '전자책')),
+      appBar: AppBar(title: Text(page.value?.book.title ?? l10n.tabEbooks)),
       body: page.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         // 비공개 책은 서버가 404로 답한다. "없다"고도 "비공개다"라고도 말하지 않는다
@@ -28,10 +30,10 @@ class EbookReaderScreen extends ConsumerWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text('전자책을 불러오지 못했습니다.'),
+              Text(l10n.ebookLoadFailed),
               TextButton(
                 onPressed: () => ref.invalidate(ebookProvider(contentId)),
-                child: const Text('다시 시도'),
+                child: Text(l10n.retry),
               ),
             ],
           ),

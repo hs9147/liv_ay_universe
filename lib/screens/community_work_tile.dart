@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
 import '../services/community.dart';
 import 'content_notice.dart';
 import 'work_screen.dart';
@@ -14,7 +15,9 @@ class CommunityWorkTile extends StatelessWidget {
   final CommunityWork work;
 
   @override
-  Widget build(BuildContext context) => ListTile(
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ListTile(
         leading: work.thumbnailUrl == null
             ? const Icon(Icons.menu_book_outlined)
             : Image.network(
@@ -28,20 +31,21 @@ class CommunityWorkTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(_line(work)),
+            Text(_line(work, l10n)),
             ContentNotice(provenance: work.aiProvenance, dense: true),
           ],
         ),
         onTap: () => Navigator.of(context).push(MaterialPageRoute(
           builder: (_) => WorkScreen(contentId: work.contentId),
         )),
-      );
+    );
+  }
 }
 
 /// 2차 창작은 출처를 명시한다 (결정 22). 평가 문장은 작품 페이지와 같은 것을 쓴다.
-String _line(CommunityWork work) {
+String _line(CommunityWork work, AppLocalizations l10n) {
   final parts = <String>[];
-  if (work.isFanWork) parts.add('2차 창작');
+  if (work.isFanWork) parts.add(l10n.derivative);
   parts.add(work.ratingLabel);
   if (work.synopsis.isNotEmpty) parts.add(work.synopsis);
   return parts.join(' · ');

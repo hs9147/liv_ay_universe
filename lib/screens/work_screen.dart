@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/app_localizations.dart';
 import '../services/comments.dart';
 import '../services/community.dart';
 import 'content_notice.dart';
@@ -24,10 +25,11 @@ class WorkScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final page = ref.watch(workPageProvider(contentId));
 
     return Scaffold(
-      appBar: AppBar(title: Text(page.value?.work.title ?? '작품')),
+      appBar: AppBar(title: Text(page.value?.work.title ?? l10n.workTitle)),
       body: page.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         // 공개가 아닌 작품은 서버가 404로 답한다. 화면은 그것을 "없다"고도
@@ -36,10 +38,10 @@ class WorkScreen extends ConsumerWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text('작품을 불러오지 못했습니다.'),
+              Text(l10n.workLoadFailed),
               TextButton(
                 onPressed: () => ref.invalidate(workPageProvider(contentId)),
-                child: const Text('다시 시도'),
+                child: Text(l10n.retry),
               ),
             ],
           ),
@@ -57,6 +59,7 @@ class _Body extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final work = page.work;
 
@@ -82,13 +85,13 @@ class _Body extends StatelessWidget {
         // 시대·배경은 작가가 안 적을 수 있다. 빈 제목만 남기지 않는다.
         if (page.era.isNotEmpty) ...[
           const SizedBox(height: 24),
-          Text('시대', style: theme.textTheme.titleSmall),
+          Text(l10n.era, style: theme.textTheme.titleSmall),
           const SizedBox(height: 4),
           Text(page.era, style: theme.textTheme.bodyMedium),
         ],
         if (page.backgroundDescription.isNotEmpty) ...[
           const SizedBox(height: 24),
-          Text('배경', style: theme.textTheme.titleSmall),
+          Text(l10n.background, style: theme.textTheme.titleSmall),
           const SizedBox(height: 4),
           Text(page.backgroundDescription, style: theme.textTheme.bodyMedium),
         ],
@@ -111,8 +114,9 @@ class _Byline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final text = Text(_line(work), style: theme.textTheme.bodySmall);
+    final text = Text(_line(work, l10n), style: theme.textTheme.bodySmall);
     if (work.authorUid.isEmpty) return text;
 
     return InkWell(
@@ -124,10 +128,10 @@ class _Byline extends StatelessWidget {
   }
 }
 
-String _line(CommunityWork work) {
+String _line(CommunityWork work, AppLocalizations l10n) {
   final parts = <String>[];
   if (work.authorNickname.isNotEmpty) parts.add(work.authorNickname);
-  if (work.isFanWork) parts.add('2차 창작');
+  if (work.isFanWork) parts.add(l10n.derivative);
   parts.add(work.ratingLabel);
   return parts.join(' · ');
 }

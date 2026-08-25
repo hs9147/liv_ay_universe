@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/app_localizations.dart';
 import '../services/auth.dart';
 import '../services/comments.dart';
 import '../services/public_games.dart' show universeApiProvider;
@@ -65,13 +66,14 @@ class _CommentSectionState extends ConsumerState<CommentSection> {
   }
 
   Future<void> _delete(Comment comment) async {
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        content: const Text('이 덧글을 지울까요?'),
+        content: Text(l10n.deleteCommentConfirm),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('취소')),
-          TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('지우기')),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l10n.cancel)),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(l10n.delete)),
         ],
       ),
     );
@@ -87,6 +89,7 @@ class _CommentSectionState extends ConsumerState<CommentSection> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final thread = ref.watch(commentsProvider(widget.target));
     final theme = Theme.of(context);
     final me = ref.watch(authUserProvider).value?.uid;
@@ -103,10 +106,10 @@ class _CommentSectionState extends ConsumerState<CommentSection> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 24),
-            Text('덧글', style: theme.textTheme.titleSmall),
+            Text(l10n.comments, style: theme.textTheme.titleSmall),
             const SizedBox(height: 8),
             if (data.comments.isEmpty)
-              Text('아직 덧글이 없습니다.', style: theme.textTheme.bodySmall),
+              Text(l10n.noComments, style: theme.textTheme.bodySmall),
             for (final comment in data.comments)
               ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -115,7 +118,7 @@ class _CommentSectionState extends ConsumerState<CommentSection> {
                 trailing: (me != null && (me == comment.authorUid || me == widget.ownerUid))
                     ? IconButton(
                         onPressed: () => _delete(comment),
-                        tooltip: '지우기',
+                        tooltip: l10n.delete,
                         icon: const Icon(Icons.delete_outline),
                       )
                     : null,
@@ -129,8 +132,8 @@ class _CommentSectionState extends ConsumerState<CommentSection> {
                     maxLength: 1000,
                     minLines: 1,
                     maxLines: 4,
-                    decoration: const InputDecoration(
-                      hintText: '덧글 남기기',
+                    decoration: InputDecoration(
+                      hintText: l10n.writeComment,
                       counterText: '',
                     ),
                   ),
@@ -138,7 +141,7 @@ class _CommentSectionState extends ConsumerState<CommentSection> {
                 const SizedBox(width: 8),
                 FilledButton(
                   onPressed: _sending ? null : _send,
-                  child: Text(_sending ? '보내는 중' : '보내기'),
+                  child: Text(_sending ? l10n.sending : l10n.send),
                 ),
               ],
             ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/app_localizations.dart';
 import '../services/comics.dart';
 import '../services/ebooks.dart';
 import 'comic_reader_screen.dart';
@@ -18,19 +19,22 @@ class BooksScreen extends StatelessWidget {
   const BooksScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => const DefaultTabController(
-        length: 2,
-        child: SafeArea(
-          child: Column(
-            children: [
-              TabBar(tabs: [Tab(text: '전자책'), Tab(text: '웹툰')]),
-              Expanded(
-                child: TabBarView(children: [_EbookShelf(), _ComicShelf()]),
-              ),
-            ],
-          ),
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return DefaultTabController(
+      length: 2,
+      child: SafeArea(
+        child: Column(
+          children: [
+            TabBar(tabs: [Tab(text: l10n.tabEbooks), Tab(text: l10n.tabComics)]),
+            const Expanded(
+              child: TabBarView(children: [_EbookShelf(), _ComicShelf()]),
+            ),
+          ],
         ),
-      );
+      ),
+    );
+  }
 }
 
 class _EbookShelf extends ConsumerWidget {
@@ -38,6 +42,7 @@ class _EbookShelf extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final books = ref.watch(browseEbooksProvider);
 
     return SizedBox.expand(
@@ -47,17 +52,17 @@ class _EbookShelf extends ConsumerWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text('목록을 불러오지 못했습니다.'),
+              Text(l10n.listLoadFailed),
               TextButton(
                 onPressed: () => ref.invalidate(browseEbooksProvider),
-                child: const Text('다시 시도'),
+                child: Text(l10n.retry),
               ),
             ],
           ),
         ),
         data: (list) {
           if (list.isEmpty) {
-            return const Center(child: Text('아직 공개된 전자책이 없습니다.'));
+            return Center(child: Text(l10n.noEbooks));
           }
           return RefreshIndicator(
             onRefresh: () async => ref.invalidate(browseEbooksProvider),
@@ -80,7 +85,7 @@ class _EbookShelf extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(_line(book)),
+                      Text(_line(book, l10n)),
                       ContentNotice(provenance: book.aiProvenance, dense: true),
                     ],
                   ),
@@ -102,6 +107,7 @@ class _ComicShelf extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final comics = ref.watch(browseComicsProvider);
 
     return SizedBox.expand(
@@ -111,17 +117,17 @@ class _ComicShelf extends ConsumerWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text('목록을 불러오지 못했습니다.'),
+              Text(l10n.listLoadFailed),
               TextButton(
                 onPressed: () => ref.invalidate(browseComicsProvider),
-                child: const Text('다시 시도'),
+                child: Text(l10n.retry),
               ),
             ],
           ),
         ),
         data: (list) {
           if (list.isEmpty) {
-            return const Center(child: Text('아직 공개된 웹툰이 없습니다.'));
+            return Center(child: Text(l10n.noComics));
           }
           return RefreshIndicator(
             onRefresh: () async => ref.invalidate(browseComicsProvider),
@@ -145,7 +151,7 @@ class _ComicShelf extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(comicLine(comic)),
+                      Text(comicLine(comic, l10n)),
                       ContentNotice(provenance: comic.aiProvenance, dense: true),
                     ],
                   ),
@@ -162,16 +168,16 @@ class _ComicShelf extends ConsumerWidget {
   }
 }
 
-String comicLine(Comic comic) {
+String comicLine(Comic comic, AppLocalizations l10n) {
   final parts = <String>[];
   if (comic.authorNickname.isNotEmpty) parts.add(comic.authorNickname);
-  parts.add('${comic.pageCount}장');
+  parts.add(l10n.pageCount(comic.pageCount));
   return parts.join(' · ');
 }
 
-String _line(Ebook book) {
+String _line(Ebook book, AppLocalizations l10n) {
   final parts = <String>[];
   if (book.authorNickname.isNotEmpty) parts.add(book.authorNickname);
-  parts.add('${book.chapterCount}장');
+  parts.add(l10n.chapterCount(book.chapterCount));
   return parts.join(' · ');
 }

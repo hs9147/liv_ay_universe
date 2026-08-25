@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/app_localizations.dart';
 import '../services/ebooks.dart';
 import '../services/public_games.dart' show universeApiProvider;
 
@@ -20,6 +21,7 @@ class _MyBooksScreenState extends ConsumerState<MyBooksScreen> {
   String? _flipping;
 
   Future<void> _flip(MyBook book, bool next) async {
+    final l10n = AppLocalizations.of(context);
     setState(() => _flipping = book.book.contentId);
     try {
       await setEbookVisibility(ref.read(universeApiProvider), book.book.contentId, next);
@@ -27,7 +29,7 @@ class _MyBooksScreenState extends ConsumerState<MyBooksScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('바꾸지 못했습니다.')));
+            .showSnackBar(SnackBar(content: Text(l10n.changeFailed)));
       }
     } finally {
       if (mounted) setState(() => _flipping = null);
@@ -36,27 +38,28 @@ class _MyBooksScreenState extends ConsumerState<MyBooksScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final books = ref.watch(myBooksProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('내 서재')),
+      appBar: AppBar(title: Text(l10n.myLibrary)),
       body: books.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text('목록을 불러오지 못했습니다.'),
+              Text(l10n.listLoadFailed),
               TextButton(
                 onPressed: () => ref.invalidate(myBooksProvider),
-                child: const Text('다시 시도'),
+                child: Text(l10n.retry),
               ),
             ],
           ),
         ),
         data: (list) {
           if (list.isEmpty) {
-            return const Center(child: Text('Studio에서 보낸 전자책이 없습니다.'));
+            return Center(child: Text(l10n.noStudioBooks));
           }
           return ListView.separated(
             itemCount: list.length,
@@ -65,7 +68,7 @@ class _MyBooksScreenState extends ConsumerState<MyBooksScreen> {
               final book = list[i];
               return SwitchListTile(
                 title: Text(book.book.title),
-                subtitle: Text('${book.book.chapterCount}장'),
+                subtitle: Text(l10n.chapterCount(book.book.chapterCount)),
                 value: book.isPublic,
                 onChanged: _flipping == null ? (v) => _flip(book, v) : null,
               );

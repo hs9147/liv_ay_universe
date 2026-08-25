@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/app_localizations.dart';
 import '../services/auth.dart';
 import '../services/ui_locale.dart';
 import 'books_screen.dart';
@@ -38,6 +39,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   ];
 
   Future<void> _account() async {
+    final l10n = AppLocalizations.of(context);
     final user = ref.read(authUserProvider).value;
     if (user == null) {
       await Navigator.of(context)
@@ -55,17 +57,17 @@ class _HomeShellState extends ConsumerState<HomeShell> {
           children: [
             ListTile(
               leading: const Icon(Icons.menu_book_outlined),
-              title: const Text('내 서재'),
+              title: Text(l10n.myLibrary),
               onTap: () => Navigator.of(ctx).pop('books'),
             ),
             ListTile(
               leading: const Icon(Icons.chat_bubble_outline),
-              title: const Text('덧글 설정'),
+              title: Text(l10n.commentSettings),
               onTap: () => Navigator.of(ctx).pop('comments'),
             ),
             ListTile(
               leading: const Icon(Icons.logout),
-              title: const Text('로그아웃'),
+              title: Text(l10n.signOut),
               onTap: () => Navigator.of(ctx).pop('logout'),
             ),
           ],
@@ -89,14 +91,14 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       context: context,
       builder: (ctx) => AlertDialog(
         // 로그인한 계정을 보여 준다 — 어느 계정에서 나가는지 모르고 누르게 하지 않는다.
-        content: Text('${user.email ?? '로그인한 계정'}에서 로그아웃할까요?'),
+        content: Text(l10n.signOutConfirm(user.email ?? l10n.signedInAs)),
         actions: [
           TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('취소')),
+              child: Text(l10n.cancel)),
           TextButton(
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: const Text('로그아웃')),
+              child: Text(l10n.signOut)),
         ],
       ),
     );
@@ -106,7 +108,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     if (!mounted) return;
     // 목록은 로그인 없이도 읽히므로 다시 불러올 것이 없다. 나갔다는 사실만 말한다.
     ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('로그아웃했습니다.')));
+        .showSnackBar(SnackBar(content: Text(l10n.signedOut)));
   }
 
   /// 언어 고르기 — **로그인과 무관하다.** 둘러보기가 로그인 없이 되므로(결정 33)
@@ -135,6 +137,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final signedIn = ref.watch(authUserProvider).value != null;
 
     return Scaffold(
@@ -148,7 +151,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
           ),
           IconButton(
             onPressed: _account,
-            tooltip: signedIn ? '로그아웃' : '로그인',
+            tooltip: signedIn ? l10n.signOut : l10n.signIn,
             icon: Icon(signedIn ? Icons.logout : Icons.login),
           ),
         ],
@@ -171,4 +174,9 @@ class _HomeShellState extends ConsumerState<HomeShell> {
 
 /// 언어 이름은 **그 언어로** 적는다 — 지금 화면이 무슨 언어든 자기 언어를 찾을 수
 /// 있어야 한다. 'Korean'이라고 적으면 영어를 읽는 사람만 찾는다.
-const _languageNames = {'ko': '한국어', 'en': 'English'};
+const _languageNames = {
+  'ko': '한국어',
+  'en': 'English',
+  'ja': '日本語',
+  'zh': '中文',
+};

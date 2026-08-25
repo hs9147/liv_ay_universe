@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/app_localizations.dart';
 import '../services/comics.dart';
 import 'content_notice.dart';
 
@@ -17,6 +18,7 @@ class ComicReaderScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final page = ref.watch(comicProvider(contentId));
 
     return Scaffold(
@@ -26,10 +28,10 @@ class ComicReaderScreen extends ConsumerWidget {
       body: page.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         // 비공개·없는 작품은 서버가 404로 답한다 — 존재를 확인시켜 주지 않는다.
-        error: (e, _) => const Center(child: Text('작품을 불러오지 못했습니다.')),
+        error: (e, _) => Center(child: Text(l10n.workLoadFailed)),
         data: (data) {
           if (data.pages.isEmpty) {
-            return const Center(child: Text('페이지가 없습니다.'));
+            return Center(child: Text(l10n.noPages));
           }
           return Column(
             children: [

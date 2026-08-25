@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liv_ay_universe/l10n/app_localizations.dart';
 import 'package:liv_ay_universe/screens/books_screen.dart';
 import 'package:liv_ay_universe/screens/comic_reader_screen.dart';
 import 'package:liv_ay_universe/screens/reels_screen.dart';
@@ -123,13 +124,23 @@ void main() {
     test('길이는 신고값이라 어림잡는 말로 쓴다', () {
       // 서버가 파일을 디코딩하지 않아 확인할 수 없는 값이다(업로드 스키마 v1 §4).
       // 잰 값처럼 "12.4초"라고 적으면 화면이 확인하지 않은 것을 확인한 척한다.
-      expect(reelLine(reel), contains('약 12초'));
+      // **네 언어 모두** 어림잡는 말이어야 한다 — 한 언어만 단정하면 그 언어
+      // 사용자에게만 화면이 거짓말을 한다.
+      for (final code in ['ko', 'en', 'ja', 'zh']) {
+        final l10n = AppLocalizations(Locale(code));
+        expect(reelLine(reel, l10n), contains('12'));
+        expect(reelLine(reel, l10n), isNot(contains('12.4')));
+      }
+      expect(reelLine(reel, AppLocalizations(const Locale('ko'))),
+          contains('약 12초'));
+      expect(reelLine(reel, AppLocalizations(const Locale('en'))),
+          contains('about 12s'));
     });
 
     test('길이를 안 밝힌 쇼츠는 그 자리를 비운다', () {
       const noDuration = Reel(contentId: 'reel_2', title: '무제', authorNickname: '작가');
 
-      expect(reelLine(noDuration), '작가');
+      expect(reelLine(noDuration, AppLocalizations(const Locale('ko'))), '작가');
     });
   });
 }

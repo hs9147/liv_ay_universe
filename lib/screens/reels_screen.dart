@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:video_player/video_player.dart';
 
+import '../l10n/app_localizations.dart';
 import '../services/reels.dart';
 import 'content_notice.dart';
 
@@ -15,6 +16,7 @@ class ReelsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final reels = ref.watch(browseReelsProvider);
 
     return SafeArea(
@@ -24,17 +26,17 @@ class ReelsScreen extends ConsumerWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text('목록을 불러오지 못했습니다.'),
+              Text(l10n.listLoadFailed),
               TextButton(
                 onPressed: () => ref.invalidate(browseReelsProvider),
-                child: const Text('다시 시도'),
+                child: Text(l10n.retry),
               ),
             ],
           ),
         ),
         data: (list) {
           if (list.isEmpty) {
-            return const Center(child: Text('아직 공개된 쇼츠가 없습니다.'));
+            return Center(child: Text(l10n.noReels));
           }
           return RefreshIndicator(
             onRefresh: () async => ref.invalidate(browseReelsProvider),
@@ -58,7 +60,7 @@ class ReelsScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(reelLine(reel)),
+                      Text(reelLine(reel, l10n)),
                       ContentNotice(provenance: reel.aiProvenance, dense: true),
                     ],
                   ),
@@ -77,11 +79,11 @@ class ReelsScreen extends ConsumerWidget {
 
 /// 목록 한 줄. **길이는 작가 신고값이라** 잰 값처럼 쓰지 않는다 —
 /// 어림잡는 표시라는 뜻으로 `약`을 붙인다.
-String reelLine(Reel reel) {
+String reelLine(Reel reel, AppLocalizations l10n) {
   final parts = <String>[];
   if (reel.authorNickname.isNotEmpty) parts.add(reel.authorNickname);
   final seconds = reel.declaredDurationSeconds;
-  if (seconds != null && seconds > 0) parts.add('약 ${seconds.round()}초');
+  if (seconds != null && seconds > 0) parts.add(l10n.approxSeconds(seconds.round()));
   return parts.join(' · ');
 }
 
@@ -135,6 +137,7 @@ class _ReelPlayerScreenState extends State<ReelPlayerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final controller = _controller;
     return Scaffold(
       appBar: AppBar(title: Text(widget.reel.title)),
@@ -144,7 +147,7 @@ class _ReelPlayerScreenState extends State<ReelPlayerScreen> {
           Expanded(
             child: Center(
               child: _failed
-                  ? const Text('영상을 재생하지 못했습니다.')
+                  ? Text(l10n.playFailed)
                   : controller == null
                       ? const CircularProgressIndicator()
                       : AspectRatio(

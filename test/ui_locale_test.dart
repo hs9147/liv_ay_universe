@@ -28,8 +28,14 @@ void main() {
 
     test('지원하지 않는 기기 언어는 한국어로 떨어진다', () {
       // 그대로 두면 화면은 한국어가 나오는데 설정에는 그 언어가 골라진 것처럼 남는다.
-      binding.platformDispatcher.localeTestValue = const Locale('ja', 'JP');
+      // 일본어는 이제 지원 언어라 예시가 될 수 없다 — 정말 없는 언어를 쓴다.
+      binding.platformDispatcher.localeTestValue = const Locale('fr', 'FR');
       expect(deviceLocale(), const Locale('ko'));
+    });
+
+    test('일본어 기기는 일본어로 시작한다', () {
+      binding.platformDispatcher.localeTestValue = const Locale('ja', 'JP');
+      expect(deviceLocale(), const Locale('ja'));
     });
 
     test('나라 코드는 떼고 언어만 본다', () {

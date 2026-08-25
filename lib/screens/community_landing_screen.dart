@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/app_localizations.dart';
 import '../services/community.dart';
 import 'community_work_tile.dart';
 
@@ -16,6 +17,7 @@ class CommunityScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final works = ref.watch(browseWorksProvider);
 
     return SafeArea(
@@ -25,10 +27,10 @@ class CommunityScreen extends ConsumerWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text('목록을 불러오지 못했습니다.'),
+              Text(l10n.listLoadFailed),
               TextButton(
                 onPressed: () => ref.invalidate(browseWorksProvider),
-                child: const Text('다시 시도'),
+                child: Text(l10n.retry),
               ),
             ],
           ),
@@ -36,7 +38,7 @@ class CommunityScreen extends ConsumerWidget {
         data: (list) {
           if (list.isEmpty) {
             // 발행이 아직 하나도 등록되지 않은 것 — 오류가 아니다.
-            return const Center(child: Text('아직 공개된 작품이 없습니다.'));
+            return Center(child: Text(l10n.noPublicWorksYet));
           }
           return RefreshIndicator(
             onRefresh: () async => ref.invalidate(browseWorksProvider),

@@ -33,10 +33,31 @@ class AppLocalizations {
   ];
 
   /// 첫 번째가 기본값이다 — 맞는 언어가 없으면 Flutter가 이걸 고른다.
-  static const List<Locale> supportedLocales = [Locale('ko'), Locale('en')];
+  // frontend와 같은 넷이다. 하나라도 빠지면 그 언어 기기에서 **두 앱이 서로 다른
+  // 언어로 뜬다** — 같은 사용자, 같은 기기, 같은 플랫폼인데.
+  static const List<Locale> supportedLocales = [
+    Locale('ko'),
+    Locale('en'),
+    Locale('ja'),
+    Locale('zh'),
+  ];
+
+  /// 검사 전용 — 네 언어가 같은 키를 갖는지 대조한다. 키가 빠진 언어는 `_t`가
+  /// 조용히 한국어로 떨구므로, 밖에서 볼 방법이 이것뿐이다.
+  @visibleForTesting
+  static Map<String, Map<String, String>> get table => _l;
 
   String _t(String key) =>
       _l[locale.languageCode]?[key] ?? _l['ko']![key] ?? key;
+
+  /// 자리를 채운 문구. 치환 자리는 `{이름}`이다 — 언어마다 어순이 달라서
+  /// 위치가 아니라 이름으로 꽂아야 한다("$count명 · $remaining명"과
+  /// "$remaining more · $count ratings"의 순서가 다르다).
+  String _f(String key, Map<String, Object?> args) {
+    var s = _t(key);
+    args.forEach((k, v) => s = s.replaceAll('{$k}', '$v'));
+    return s;
+  }
 
   // ── 콘텐츠 고지 (§11 — 허구 및 AI 생성 표기) ────────────────────────────
   //
@@ -52,6 +73,91 @@ class AppLocalizations {
 
   /// 목록 한 줄에 얹는 짧은 표시 — 허구는 넣지 않는다.
   String get contentNoticeAiImagesShort => _t('contentNoticeAiImagesShort');
+
+  // 공통
+  String get retry => _t('retry');
+  String get cancel => _t('cancel');
+  String get delete => _t('delete');
+  String get send => _t('send');
+  String get listLoadFailed => _t('listLoadFailed');
+
+  // books (전자책·웹툰)
+  String get tabEbooks => _t('tabEbooks');
+  String get tabComics => _t('tabComics');
+  String get noEbooks => _t('noEbooks');
+  String get noComics => _t('noComics');
+  String chapterCount(int n) => _f('chapterCount', {'n': n});
+  String pageCount(int n) => _f('pageCount', {'n': n});
+  String get ebookLoadFailed => _t('ebookLoadFailed');
+  String get workLoadFailed => _t('workLoadFailed');
+  String get noPages => _t('noPages');
+
+  // reels (쇼츠)
+  String get noReels => _t('noReels');
+  String approxSeconds(int n) => _f('approxSeconds', {'n': n});
+  String get playFailed => _t('playFailed');
+
+  // community (작가·작품)
+  String get authorTitle => _t('authorTitle');
+  String get authorLoadFailed => _t('authorLoadFailed');
+  String get noPublicWorks => _t('noPublicWorks');
+  String get noPublicWorksYet => _t('noPublicWorksYet');
+  String get workTitle => _t('workTitle');
+  String get era => _t('era');
+  String get background => _t('background');
+  String get derivative => _t('derivative');
+
+  // 덧글
+  String get comments => _t('comments');
+  String get noComments => _t('noComments');
+  String get writeComment => _t('writeComment');
+  String get sending => _t('sending');
+  String get deleteCommentConfirm => _t('deleteCommentConfirm');
+  String get commentSettings => _t('commentSettings');
+  String get settingsLoadFailed => _t('settingsLoadFailed');
+  String get allowAuthorComments => _t('allowAuthorComments');
+  String get allowWorkComments => _t('allowWorkComments');
+  String get appliesToAllWorks => _t('appliesToAllWorks');
+  String get commentSettingsNote => _t('commentSettingsNote');
+
+  // games
+  String get noGames => _t('noGames');
+  String get unityLater => _t('unityLater');
+  String get rate => _t('rate');
+  String ratingNone(Object v) => _f('ratingNone', {'v': v});
+  String ratingPending(Object v, Object count, Object remaining) => _f('ratingPending', {'v': v, 'count': count, 'remaining': remaining});
+  String ratingSummary(Object v, Object? fun, Object? function, Object? difficulty,
+          Object count) => _f('ratingSummary', {'v': v, 'fun': fun, 'function': function, 'difficulty': difficulty, 'count': count});
+  String get sessionExpired => _t('sessionExpired');
+  String get ratingSendFailed => _t('ratingSendFailed');
+  String get axisFun => _t('axisFun');
+  String get axisFunction => _t('axisFunction');
+  String get axisDifficulty => _t('axisDifficulty');
+  String get alreadyRated => _t('alreadyRated');
+
+  // 셸·계정
+  String get myLibrary => _t('myLibrary');
+  String get signIn => _t('signIn');
+  String get signOut => _t('signOut');
+  String get signedInAs => _t('signedInAs');
+  String signOutConfirm(Object account) => _f('signOutConfirm', {'account': account});
+  String get signedOut => _t('signedOut');
+  String get changeFailed => _t('changeFailed');
+  String get noStudioBooks => _t('noStudioBooks');
+  String get shopDescription => _t('shopDescription');
+
+  // 로그인 화면
+  String get googleSignInFailed => _t('googleSignInFailed');
+  String get appleSignInFailed => _t('appleSignInFailed');
+  String get networkFailed => _t('networkFailed');
+  String get wrongCredentials => _t('wrongCredentials');
+  String get signInFailed => _t('signInFailed');
+  String get signInBlurb => _t('signInBlurb');
+  String get continueWithGoogle => _t('continueWithGoogle');
+  String get continueWithApple => _t('continueWithApple');
+  String get signInWithEmail => _t('signInWithEmail');
+  String get email => _t('email');
+  String get password => _t('password');
 }
 
 const Map<String, Map<String, String>> _l = {
@@ -60,12 +166,360 @@ const Map<String, Map<String, String>> _l = {
     'contentNoticeFictionWithAiImages':
         '허구의 창작물이며, AI로 생성한 이미지가 포함되어 있습니다.',
     'contentNoticeAiImagesShort': 'AI 생성 이미지 포함',
+
+    // 공통
+    'retry': '다시 시도',
+    'cancel': '취소',
+    'delete': '지우기',
+    'send': '보내기',
+    'listLoadFailed': '목록을 불러오지 못했습니다.',
+
+    // books (전자책·웹툰)
+    'tabEbooks': '전자책',
+    'tabComics': '웹툰',
+    'noEbooks': '아직 공개된 전자책이 없습니다.',
+    'noComics': '아직 공개된 웹툰이 없습니다.',
+    'chapterCount': '{n}장',
+    'pageCount': '{n}장',
+    'ebookLoadFailed': '전자책을 불러오지 못했습니다.',
+    'workLoadFailed': '작품을 불러오지 못했습니다.',
+    'noPages': '페이지가 없습니다.',
+
+    // reels (쇼츠)
+    'noReels': '아직 공개된 쇼츠가 없습니다.',
+    'approxSeconds': '약 {n}초',
+    'playFailed': '영상을 재생하지 못했습니다.',
+
+    // community (작가·작품)
+    'authorTitle': '작가',
+    'authorLoadFailed': '작가 페이지를 불러오지 못했습니다.',
+    'noPublicWorks': '공개된 작품이 없습니다.',
+    'noPublicWorksYet': '아직 공개된 작품이 없습니다.',
+    'workTitle': '작품',
+    'era': '시대',
+    'background': '배경',
+    'derivative': '2차 창작',
+
+    // 덧글
+    'comments': '덧글',
+    'noComments': '아직 덧글이 없습니다.',
+    'writeComment': '덧글 남기기',
+    'sending': '보내는 중',
+    'deleteCommentConfirm': '이 덧글을 지울까요?',
+    'commentSettings': '덧글 설정',
+    'settingsLoadFailed': '설정을 불러오지 못했습니다.',
+    'allowAuthorComments': '작가 페이지에 덧글 받기',
+    'allowWorkComments': '작품 페이지에 덧글 받기',
+    'appliesToAllWorks': '내 작품 전체에 적용됩니다.',
+    'commentSettingsNote': '끄면 이미 달린 덧글은 보이지 않게 될 뿐 지워지지 않습니다. 다시 켜면 그대로 돌아옵니다.\n덧글은 쓴 사람과 내가 지울 수 있습니다.',
+
+    // games
+    'noGames': '아직 공개된 게임이 없습니다.',
+    'unityLater': '실행은 Unity 임베드(Phase 3) 이후입니다.',
+    'rate': '평가',
+    'ratingNone': 'v{v} · 평가 없음',
+    'ratingPending': 'v{v} · 평가 {count}명 · {remaining}명 더 모이면 공개',
+    'ratingSummary': 'v{v} · 재미 {fun} · 기능 {function} · 난이도 {difficulty} ({count}명)',
+    'sessionExpired': '로그인이 만료되었습니다. 다시 로그인해 주세요.',
+    'ratingSendFailed': '평가를 보내지 못했습니다.',
+    'axisFun': '재미',
+    'axisFunction': '기능',
+    'axisDifficulty': '난이도',
+    'alreadyRated': '이미 매긴 평가입니다 — 다시 보내면 값이 바뀝니다.',
+
+    // 셸·계정
+    'myLibrary': '내 서재',
+    'signIn': '로그인',
+    'signOut': '로그아웃',
+    'signedInAs': '로그인한 계정',
+    'signOutConfirm': '{account}에서 로그아웃할까요?',
+    'signedOut': '로그아웃했습니다.',
+    'changeFailed': '바꾸지 못했습니다.',
+    'noStudioBooks': 'Studio에서 보낸 전자책이 없습니다.',
+    'shopDescription': '굿즈 판매 · 경매',
+
+    // 로그인 화면
+    'googleSignInFailed': 'Google 로그인에 실패했습니다.',
+    'appleSignInFailed': 'Apple 로그인에 실패했습니다.',
+    'networkFailed': '네트워크에 연결하지 못했습니다.',
+    'wrongCredentials': '이메일 또는 비밀번호가 맞지 않습니다.',
+    'signInFailed': '로그인에 실패했습니다.',
+    'signInBlurb': 'Liv-ay 계정으로 로그인하면 게임을 평가할 수 있습니다.\n둘러보기는 로그인 없이도 됩니다.',
+    'continueWithGoogle': 'Google로 계속',
+    'continueWithApple': 'Apple로 계속',
+    'signInWithEmail': '이메일로 로그인',
+    'email': '이메일',
+    'password': '비밀번호',
   },
   'en': {
     'contentNoticeFiction': 'This is a work of fiction.',
     'contentNoticeFictionWithAiImages':
         'This is a work of fiction and includes AI-generated images.',
     'contentNoticeAiImagesShort': 'Includes AI-generated images',
+
+    // 공통
+    'retry': 'Retry',
+    'cancel': 'Cancel',
+    'delete': 'Delete',
+    'send': 'Send',
+    'listLoadFailed': 'Couldn\'t load the list.',
+
+    // books (전자책·웹툰)
+    'tabEbooks': 'E-books',
+    'tabComics': 'Webtoons',
+    'noEbooks': 'No e-books have been published yet.',
+    'noComics': 'No webtoons have been published yet.',
+    'chapterCount': '{n} chapters',
+    'pageCount': '{n} pages',
+    'ebookLoadFailed': 'Couldn\'t load the e-book.',
+    'workLoadFailed': 'Couldn\'t load this work.',
+    'noPages': 'There are no pages.',
+
+    // reels (쇼츠)
+    'noReels': 'No shorts have been published yet.',
+    'approxSeconds': 'about {n}s',
+    'playFailed': 'Couldn\'t play the video.',
+
+    // community (작가·작품)
+    'authorTitle': 'Author',
+    'authorLoadFailed': 'Couldn\'t load the author page.',
+    'noPublicWorks': 'No public works.',
+    'noPublicWorksYet': 'No works have been published yet.',
+    'workTitle': 'Work',
+    'era': 'Era',
+    'background': 'Setting',
+    'derivative': 'Fan work',
+
+    // 덧글
+    'comments': 'Comments',
+    'noComments': 'No comments yet.',
+    'writeComment': 'Leave a comment',
+    'sending': 'Sending',
+    'deleteCommentConfirm': 'Delete this comment?',
+    'commentSettings': 'Comment settings',
+    'settingsLoadFailed': 'Couldn\'t load your settings.',
+    'allowAuthorComments': 'Allow comments on my author page',
+    'allowWorkComments': 'Allow comments on my works',
+    'appliesToAllWorks': 'Applies to all of your works.',
+    'commentSettingsNote': 'Turning this off hides existing comments rather than deleting them; turning it back on restores them.\nComments can be deleted by their author or by you.',
+
+    // games
+    'noGames': 'No games have been published yet.',
+    'unityLater': 'Playing arrives with the Unity embed (Phase 3).',
+    'rate': 'Rate',
+    'ratingNone': 'v{v} · no ratings',
+    'ratingPending': 'v{v} · {count} ratings · {remaining} more to reveal',
+    'ratingSummary': 'v{v} · fun {fun} · function {function} · difficulty {difficulty} ({count})',
+    'sessionExpired': 'Your session expired. Please sign in again.',
+    'ratingSendFailed': 'Couldn\'t send your rating.',
+    'axisFun': 'Fun',
+    'axisFunction': 'Function',
+    'axisDifficulty': 'Difficulty',
+    'alreadyRated': 'You\'ve rated this before — sending again replaces it.',
+
+    // 셸·계정
+    'myLibrary': 'My library',
+    'signIn': 'Sign in',
+    'signOut': 'Sign out',
+    'signedInAs': 'Signed in as',
+    'signOutConfirm': 'Sign out of {account}?',
+    'signedOut': 'Signed out.',
+    'changeFailed': 'Couldn\'t change it.',
+    'noStudioBooks': 'Nothing published from Studio yet.',
+    'shopDescription': 'Goods · auctions',
+
+    // 로그인 화면
+    'googleSignInFailed': 'Google sign-in failed.',
+    'appleSignInFailed': 'Apple sign-in failed.',
+    'networkFailed': 'Couldn\'t reach the network.',
+    'wrongCredentials': 'That email or password is incorrect.',
+    'signInFailed': 'Sign-in failed.',
+    'signInBlurb': 'Sign in with a Liv-ay account to rate games.\nBrowsing works without signing in.',
+    'continueWithGoogle': 'Continue with Google',
+    'continueWithApple': 'Continue with Apple',
+    'signInWithEmail': 'Sign in with email',
+    'email': 'Email',
+    'password': 'Password',
+  },
+  'ja': {
+    'contentNoticeFiction': 'これはフィクションです。',
+    'contentNoticeFictionWithAiImages':
+        'これはフィクションであり、AIで生成した画像を含みます。',
+    'contentNoticeAiImagesShort': 'AI生成画像を含む',
+
+    // 공통
+    'retry': '再試行',
+    'cancel': 'キャンセル',
+    'delete': '削除',
+    'send': '送信',
+    'listLoadFailed': '一覧を読み込めませんでした。',
+
+    // books (전자책·웹툰)
+    'tabEbooks': '電子書籍',
+    'tabComics': 'ウェブトゥーン',
+    'noEbooks': '公開された電子書籍はまだありません。',
+    'noComics': '公開されたウェブトゥーンはまだありません。',
+    'chapterCount': '{n}章',
+    'pageCount': '{n}ページ',
+    'ebookLoadFailed': '電子書籍を読み込めませんでした。',
+    'workLoadFailed': '作品を読み込めませんでした。',
+    'noPages': 'ページがありません。',
+
+    // reels (쇼츠)
+    'noReels': '公開されたショートはまだありません。',
+    'approxSeconds': '約{n}秒',
+    'playFailed': '動画を再生できませんでした。',
+
+    // community (작가·작품)
+    'authorTitle': '作者',
+    'authorLoadFailed': '作者ページを読み込めませんでした。',
+    'noPublicWorks': '公開された作品はありません。',
+    'noPublicWorksYet': '公開された作品はまだありません。',
+    'workTitle': '作品',
+    'era': '時代',
+    'background': '背景',
+    'derivative': '二次創作',
+
+    // 덧글
+    'comments': 'コメント',
+    'noComments': 'まだコメントはありません。',
+    'writeComment': 'コメントを書く',
+    'sending': '送信中',
+    'deleteCommentConfirm': 'このコメントを削除しますか？',
+    'commentSettings': 'コメント設定',
+    'settingsLoadFailed': '設定を読み込めませんでした。',
+    'allowAuthorComments': '作者ページでコメントを受け付ける',
+    'allowWorkComments': '作品ページでコメントを受け付ける',
+    'appliesToAllWorks': 'あなたの全作品に適用されます。',
+    'commentSettingsNote': 'オフにしても既存のコメントは削除されず、見えなくなるだけです。再びオンにすれば元に戻ります。\nコメントは書いた人とあなたが削除できます。',
+
+    // games
+    'noGames': '公開されたゲームはまだありません。',
+    'unityLater': 'プレイはUnity埋め込み（Phase 3）以降です。',
+    'rate': '評価',
+    'ratingNone': 'v{v}・評価なし',
+    'ratingPending': 'v{v}・評価{count}件・あと{remaining}件で公開',
+    'ratingSummary': 'v{v}・面白さ{fun}・機能{function}・難易度{difficulty}（{count}件）',
+    'sessionExpired': 'ログインの有効期限が切れました。もう一度ログインしてください。',
+    'ratingSendFailed': '評価を送信できませんでした。',
+    'axisFun': '面白さ',
+    'axisFunction': '機能',
+    'axisDifficulty': '難易度',
+    'alreadyRated': 'すでに評価済みです — もう一度送ると値が変わります。',
+
+    // 셸·계정
+    'myLibrary': 'マイライブラリ',
+    'signIn': 'ログイン',
+    'signOut': 'ログアウト',
+    'signedInAs': 'ログイン中のアカウント',
+    'signOutConfirm': '{account}からログアウトしますか？',
+    'signedOut': 'ログアウトしました。',
+    'changeFailed': '変更できませんでした。',
+    'noStudioBooks': 'Studioから届いた電子書籍はありません。',
+    'shopDescription': 'グッズ販売・オークション',
+
+    // 로그인 화면
+    'googleSignInFailed': 'Googleログインに失敗しました。',
+    'appleSignInFailed': 'Appleログインに失敗しました。',
+    'networkFailed': 'ネットワークに接続できませんでした。',
+    'wrongCredentials': 'メールアドレスまたはパスワードが違います。',
+    'signInFailed': 'ログインに失敗しました。',
+    'signInBlurb': 'Liv-ayアカウントでログインするとゲームを評価できます。\n閲覧はログインなしでもできます。',
+    'continueWithGoogle': 'Googleで続ける',
+    'continueWithApple': 'Appleで続ける',
+    'signInWithEmail': 'メールでログイン',
+    'email': 'メールアドレス',
+    'password': 'パスワード',
+  },
+  'zh': {
+    'contentNoticeFiction': '本作品为虚构创作。',
+    'contentNoticeFictionWithAiImages':
+        '本作品为虚构创作，并包含 AI 生成的图像。',
+    'contentNoticeAiImagesShort': '包含 AI 生成图像',
+
+    // 공통
+    'retry': '重试',
+    'cancel': '取消',
+    'delete': '删除',
+    'send': '发送',
+    'listLoadFailed': '无法加载列表。',
+
+    // books (전자책·웹툰)
+    'tabEbooks': '电子书',
+    'tabComics': '网络漫画',
+    'noEbooks': '还没有公开的电子书。',
+    'noComics': '还没有公开的网络漫画。',
+    'chapterCount': '{n}章',
+    'pageCount': '{n}页',
+    'ebookLoadFailed': '无法加载电子书。',
+    'workLoadFailed': '无法加载作品。',
+    'noPages': '没有页面。',
+
+    // reels (쇼츠)
+    'noReels': '还没有公开的短片。',
+    'approxSeconds': '约{n}秒',
+    'playFailed': '无法播放视频。',
+
+    // community (작가·작품)
+    'authorTitle': '作者',
+    'authorLoadFailed': '无法加载作者页面。',
+    'noPublicWorks': '没有公开的作品。',
+    'noPublicWorksYet': '还没有公开的作品。',
+    'workTitle': '作品',
+    'era': '时代',
+    'background': '背景',
+    'derivative': '二次创作',
+
+    // 덧글
+    'comments': '评论',
+    'noComments': '还没有评论。',
+    'writeComment': '写评论',
+    'sending': '发送中',
+    'deleteCommentConfirm': '要删除这条评论吗？',
+    'commentSettings': '评论设置',
+    'settingsLoadFailed': '无法加载设置。',
+    'allowAuthorComments': '在作者页面接收评论',
+    'allowWorkComments': '在作品页面接收评论',
+    'appliesToAllWorks': '适用于你的所有作品。',
+    'commentSettingsNote': '关闭后已有评论只是隐藏，不会被删除；再次开启即可恢复。\n评论可由撰写者或你删除。',
+
+    // games
+    'noGames': '还没有公开的游戏。',
+    'unityLater': '运行需等待 Unity 嵌入（Phase 3）。',
+    'rate': '评价',
+    'ratingNone': 'v{v} · 暂无评价',
+    'ratingPending': 'v{v} · {count} 人评价 · 再有 {remaining} 人即公开',
+    'ratingSummary': 'v{v} · 趣味 {fun} · 功能 {function} · 难度 {difficulty}（{count} 人）',
+    'sessionExpired': '登录已过期，请重新登录。',
+    'ratingSendFailed': '无法提交评价。',
+    'axisFun': '趣味',
+    'axisFunction': '功能',
+    'axisDifficulty': '难度',
+    'alreadyRated': '你已评价过 — 再次提交会覆盖原值。',
+
+    // 셸·계정
+    'myLibrary': '我的书架',
+    'signIn': '登录',
+    'signOut': '退出登录',
+    'signedInAs': '已登录账号',
+    'signOutConfirm': '要退出 {account} 吗？',
+    'signedOut': '已退出登录。',
+    'changeFailed': '无法更改。',
+    'noStudioBooks': '没有从 Studio 发布的电子书。',
+    'shopDescription': '周边销售 · 拍卖',
+
+    // 로그인 화면
+    'googleSignInFailed': 'Google 登录失败。',
+    'appleSignInFailed': 'Apple 登录失败。',
+    'networkFailed': '无法连接网络。',
+    'wrongCredentials': '邮箱或密码不正确。',
+    'signInFailed': '登录失败。',
+    'signInBlurb': '使用 Liv-ay 账号登录即可评价游戏。\n浏览无需登录。',
+    'continueWithGoogle': '使用 Google 继续',
+    'continueWithApple': '使用 Apple 继续',
+    'signInWithEmail': '使用邮箱登录',
+    'email': '邮箱',
+    'password': '密码',
   },
 };
 

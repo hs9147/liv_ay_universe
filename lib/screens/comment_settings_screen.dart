@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/app_localizations.dart';
 import '../services/comments.dart';
 import '../services/public_games.dart' show universeApiProvider;
 
@@ -39,20 +40,21 @@ class _CommentSettingsScreenState extends ConsumerState<CommentSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final settings = ref.watch(commentSettingsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('덧글 설정')),
+      appBar: AppBar(title: Text(l10n.commentSettings)),
       body: settings.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text('설정을 불러오지 못했습니다.'),
+              Text(l10n.settingsLoadFailed),
               TextButton(
                 onPressed: () => ref.invalidate(commentSettingsProvider),
-                child: const Text('다시 시도'),
+                child: Text(l10n.retry),
               ),
             ],
           ),
@@ -65,7 +67,7 @@ class _CommentSettingsScreenState extends ConsumerState<CommentSettingsScreen> {
                   ? null
                   : (v) => _save(CommentSettings(
                       authorPage: v, workPages: current.workPages)),
-              title: const Text('작가 페이지에 덧글 받기'),
+              title: Text(l10n.allowAuthorComments),
             ),
             SwitchListTile(
               value: current.workPages,
@@ -73,15 +75,12 @@ class _CommentSettingsScreenState extends ConsumerState<CommentSettingsScreen> {
                   ? null
                   : (v) => _save(CommentSettings(
                       authorPage: current.authorPage, workPages: v)),
-              title: const Text('작품 페이지에 덧글 받기'),
-              subtitle: const Text('내 작품 전체에 적용됩니다.'),
+              title: Text(l10n.allowWorkComments),
+              subtitle: Text(l10n.appliesToAllWorks),
             ),
-            const Padding(
-              padding: EdgeInsets.all(16),
-              child: Text(
-                '끄면 이미 달린 덧글은 보이지 않게 될 뿐 지워지지 않습니다. 다시 켜면 그대로 돌아옵니다.\n'
-                '덧글은 쓴 사람과 내가 지울 수 있습니다.',
-              ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(l10n.commentSettingsNote),
             ),
           ],
         ),

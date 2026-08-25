@@ -98,10 +98,20 @@ void main() {
       expect(_text(tester), 'This is a work of fiction and includes AI-generated images.');
     });
 
-    testWidgets('지원하지 않는 언어는 한국어로 떨어진다', (tester) async {
-      // 지원 목록의 첫 번째가 기본값이다. 일본어·중국어 문구는 아직 없다(§11).
+    testWidgets('일본어에는 일본어 고지가 나온다', (tester) async {
+      // 예전에는 여기가 "지원하지 않는 언어는 한국어로 떨어진다"였다. 이제 네 언어
+      // 문구가 다 있으므로, 일본어 기기가 한국어 고지를 보면 그것이 결함이다.
       await tester.pumpWidget(
           _notice(const AiProvenance(images: true), locale: const Locale('ja')));
+      await tester.pumpAndSettle();
+
+      expect(_text(tester), contains('AIで生成した画像'));
+    });
+
+    testWidgets('지원하지 않는 언어는 한국어로 떨어진다', (tester) async {
+      // 지원 목록의 첫 번째가 기본값이다.
+      await tester.pumpWidget(
+          _notice(const AiProvenance(images: true), locale: const Locale('fr')));
       await tester.pumpAndSettle();
 
       expect(_text(tester), contains('AI로 생성한 이미지'));

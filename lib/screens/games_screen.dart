@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/app_localizations.dart';
 import '../services/auth.dart';
 import '../services/public_games.dart';
 import 'author_screen.dart';
@@ -18,6 +19,7 @@ class GamesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final games = ref.watch(publicGamesProvider);
     final theme = Theme.of(context);
 
@@ -26,17 +28,17 @@ class GamesScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => _Notice(
           icon: Icons.cloud_off_outlined,
-          text: '목록을 불러오지 못했습니다.',
+          text: l10n.listLoadFailed,
           action: TextButton(
             onPressed: () => ref.invalidate(publicGamesProvider),
-            child: const Text('다시 시도'),
+            child: Text(l10n.retry),
           ),
         ),
         data: (list) {
           if (list.isEmpty) {
-            return const _Notice(
+            return _Notice(
               icon: Icons.sports_esports_outlined,
-              text: '아직 공개된 게임이 없습니다.',
+              text: l10n.noGames,
             );
           }
           return RefreshIndicator(
@@ -49,7 +51,7 @@ class GamesScreen extends ConsumerWidget {
                   return Padding(
                     padding: const EdgeInsets.all(16),
                     child: Text(
-                      '실행은 Unity 임베드(Phase 3) 이후입니다.',
+                      l10n.unityLater,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodySmall,
                     ),
@@ -59,7 +61,7 @@ class GamesScreen extends ConsumerWidget {
                 return ListTile(
                   leading: const Icon(Icons.sports_esports_outlined),
                   title: Text(game.name),
-                  subtitle: Text(_ratingLine(game)),
+                  subtitle: Text(_ratingLine(game, l10n)),
                   // 만든 사람을 눌러 작가 페이지로. community 탭에는 아직 랜딩 목록이
                   // 없어서, 지금 작가 페이지에 닿는 길은 여기뿐이다.
                   onTap: game.ownerUid.isEmpty
@@ -69,7 +71,7 @@ class GamesScreen extends ConsumerWidget {
                           )),
                   trailing: TextButton(
                     onPressed: () => _rate(context, ref, game),
-                    child: const Text('평가'),
+                    child: Text(l10n.rate),
                   ),
                 );
               },
@@ -83,11 +85,14 @@ class GamesScreen extends ConsumerWidget {
 
 /// 세 상태를 각각 다르게 말한다. 안 매긴 게임을 0점으로 그리면 새 게임이 최악점으로
 /// 뜨고, 공개 전 게임에 아무 말도 안 하면 매길 이유가 생기지 않는다.
-String _ratingLine(PublicGame game) {
+String _ratingLine(PublicGame game, AppLocalizations l10n) {
   final r = game.rating;
-  if (r.isEmpty) return 'v${game.version} · 평가 없음';
-  if (!r.isPublic) return 'v${game.version} · 평가 ${r.count}명 · ${r.remaining}명 더 모이면 공개';
-  return 'v${game.version} · 재미 ${r.fun} · 기능 ${r.function} · 난이도 ${r.difficulty} (${r.count}명)';
+  if (r.isEmpty) return l10n.ratingNone(game.version);
+  if (!r.isPublic) {
+    return l10n.ratingPending(game.version, r.count, r.remaining);
+  }
+  return l10n.ratingSummary(
+      game.version, r.fun, r.function, r.difficulty, r.count);
 }
 
 Future<void> _rate(BuildContext context, WidgetRef ref, PublicGame game) async {
@@ -104,7 +109,7 @@ Future<void> _rate(BuildContext context, WidgetRef ref, PublicGame game) async {
   // 이미 매긴 점수가 있으면 시트를 그 값으로 연다. 실패하면(네트워크 등) 첫 평가로
   // 취급한다 — 이 조회 하나가 안 됐다고 평가 자체를 막을 이유는 아니다. 실패 사유는
   // 제출 시점에 다시 온다.
-  var mine = const MyRating();
+  var mine = MyRating();
   try {
     mine = await fetchMyRating(ref.read(universeApiProvider), game.gameId);
   } catch (_) {}
@@ -116,6 +121,7 @@ Future<void> _rate(BuildContext context, WidgetRef ref, PublicGame game) async {
   );
   if (scores == null) return;
 
+  final l10n = AppLocalizations.of(context);
   String? failure;
   try {
     await submitRating(
@@ -133,10 +139,10 @@ Future<void> _rate(BuildContext context, WidgetRef ref, PublicGame game) async {
     // 다른 기기에서 로그아웃된 것이다. 그때는 이유를 바꿔 말한다.
     final status = e.response?.statusCode;
     failure = (status == 401 || status == 422)
-        ? '로그인이 만료되었습니다. 다시 로그인해 주세요.'
-        : '평가를 보내지 못했습니다.';
+        ? l10n.sessionExpired
+        : l10n.ratingSendFailed;
   } catch (_) {
-    failure = '평가를 보내지 못했습니다.';
+    failure = l10n.ratingSendFailed;
   }
   if (!context.mounted) return;
   if (failure != null) {
@@ -160,10 +166,16 @@ class _RatingSheet extends StatefulWidget {
 class _RatingSheetState extends State<_RatingSheet> {
   late final Map<String, int> _scores = initialRatingScores(widget.initial);
 
-  static const _labels = {'fun': '재미', 'function': '기능', 'difficulty': '난이도'};
+  /// 축 이름은 UI 언어를 탄다 — `static const`로 두면 한 벌로 굳는다.
+  Map<String, String> _labels(AppLocalizations l10n) => {
+        'fun': l10n.axisFun,
+        'function': l10n.axisFunction,
+        'difficulty': l10n.axisDifficulty,
+      };
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -176,14 +188,14 @@ class _RatingSheetState extends State<_RatingSheet> {
               Padding(
                 padding: const EdgeInsets.only(top: 4, bottom: 4),
                 child: Text(
-                  '이미 매긴 평가입니다 — 다시 보내면 값이 바뀝니다.',
+                  l10n.alreadyRated,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
-            for (final axis in _labels.keys)
+            for (final axis in _labels(l10n).keys)
               Row(
                 children: [
-                  SizedBox(width: 72, child: Text(_labels[axis]!)),
+                  SizedBox(width: 72, child: Text(_labels(l10n)[axis]!)),
                   Expanded(
                     child: Slider(
                       value: _scores[axis]!.toDouble(),
@@ -200,7 +212,7 @@ class _RatingSheetState extends State<_RatingSheet> {
               alignment: Alignment.centerRight,
               child: FilledButton(
                 onPressed: () => Navigator.of(context).pop(Map.of(_scores)),
-                child: const Text('보내기'),
+                child: Text(l10n.send),
               ),
             ),
           ],

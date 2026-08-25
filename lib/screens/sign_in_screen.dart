@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart'
     show GoogleSignIn, GoogleSignInException, GoogleSignInExceptionCode;
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
+import '../l10n/app_localizations.dart';
 
 /// universe 로그인 — **기존 Liv-ay 계정으로 들어오는 자리**다 (결정 33).
 ///
@@ -58,6 +59,7 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   Future<void> _google() async {
+    final l10n = AppLocalizations.of(context);
     setState(() => _busy = 'google');
     try {
       final account = await GoogleSignIn.instance.authenticate();
@@ -72,14 +74,15 @@ class _SignInScreenState extends State<SignInScreen> {
         if (mounted) setState(() => _busy = null);
         return;
       }
-      _failed('Google 로그인에 실패했습니다.');
+      _failed(l10n.googleSignInFailed);
     } catch (_) {
-      _failed('Google 로그인에 실패했습니다.');
+      _failed(l10n.googleSignInFailed);
     }
   }
 
   /// Apple은 nonce를 요구한다: 원본은 Firebase에 주고, 해시를 Apple에 준다.
   Future<void> _apple() async {
+    final l10n = AppLocalizations.of(context);
     setState(() => _busy = 'apple');
     try {
       const chars =
@@ -104,13 +107,14 @@ class _SignInScreenState extends State<SignInScreen> {
         if (mounted) setState(() => _busy = null);
         return;
       }
-      _failed('Apple 로그인에 실패했습니다.');
+      _failed(l10n.appleSignInFailed);
     } catch (_) {
-      _failed('Apple 로그인에 실패했습니다.');
+      _failed(l10n.appleSignInFailed);
     }
   }
 
   Future<void> _email() async {
+    final l10n = AppLocalizations.of(context);
     final input = await showModalBottomSheet<({String email, String password})>(
       context: context,
       isScrollControlled: true,
@@ -126,46 +130,46 @@ class _SignInScreenState extends State<SignInScreen> {
     } on FirebaseAuthException catch (e) {
       // 어느 쪽이 틀렸는지 말하지 않는다 — 가입 여부를 확인시켜 주는 응답이 된다.
       _failed(e.code == 'network-request-failed'
-          ? '네트워크에 연결하지 못했습니다.'
-          : '이메일 또는 비밀번호가 맞지 않습니다.');
+          ? l10n.networkFailed
+          : l10n.wrongCredentials);
     } catch (_) {
-      _failed('로그인에 실패했습니다.');
+      _failed(l10n.signInFailed);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final showApple = !kIsWeb &&
         (defaultTargetPlatform == TargetPlatform.iOS ||
             defaultTargetPlatform == TargetPlatform.macOS);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('로그인')),
+      appBar: AppBar(title: Text(l10n.signIn)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
             Text(
-              'Liv-ay 계정으로 로그인하면 게임을 평가할 수 있습니다.\n'
-              '둘러보기는 로그인 없이도 됩니다.',
+              l10n.signInBlurb,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 24),
             _Button(
-              label: 'Google로 계속',
+              label: l10n.continueWithGoogle,
               busy: _busy == 'google',
               disabled: _busy != null,
               onPressed: _google,
             ),
             if (showApple)
               _Button(
-                label: 'Apple로 계속',
+                label: l10n.continueWithApple,
                 busy: _busy == 'apple',
                 disabled: _busy != null,
                 onPressed: _apple,
               ),
             _Button(
-              label: '이메일로 로그인',
+              label: l10n.signInWithEmail,
               busy: _busy == 'email',
               disabled: _busy != null,
               onPressed: _email,
@@ -225,6 +229,7 @@ class _EmailSheetState extends State<_EmailSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: EdgeInsets.only(
         left: 16,
@@ -239,13 +244,13 @@ class _EmailSheetState extends State<_EmailSheet> {
             controller: _email,
             keyboardType: TextInputType.emailAddress,
             autofillHints: const [AutofillHints.email],
-            decoration: const InputDecoration(labelText: '이메일'),
+            decoration: InputDecoration(labelText: l10n.email),
           ),
           TextField(
             controller: _password,
             obscureText: true,
             autofillHints: const [AutofillHints.password],
-            decoration: const InputDecoration(labelText: '비밀번호'),
+            decoration: InputDecoration(labelText: l10n.password),
           ),
           const SizedBox(height: 16),
           Align(
@@ -255,7 +260,7 @@ class _EmailSheetState extends State<_EmailSheet> {
                 email: _email.text.trim(),
                 password: _password.text,
               )),
-              child: const Text('로그인'),
+              child: Text(l10n.signIn),
             ),
           ),
         ],

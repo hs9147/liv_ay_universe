@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/app_localizations.dart';
 import '../services/comments.dart';
 import '../services/community.dart';
 import 'comment_section.dart';
@@ -17,20 +18,21 @@ class AuthorScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final page = ref.watch(authorPageProvider(authorUid));
 
     return Scaffold(
-      appBar: AppBar(title: Text(page.value?.nickname ?? '작가')),
+      appBar: AppBar(title: Text(page.value?.nickname ?? l10n.authorTitle)),
       body: page.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text('작가 페이지를 불러오지 못했습니다.'),
+              Text(l10n.authorLoadFailed),
               TextButton(
                 onPressed: () => ref.invalidate(authorPageProvider(authorUid)),
-                child: const Text('다시 시도'),
+                child: Text(l10n.retry),
               ),
             ],
           ),
@@ -42,9 +44,9 @@ class AuthorScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             children: [
               if (data.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(vertical: 32),
-                  child: Center(child: Text('공개된 작품이 없습니다.')),
+                  child: Center(child: Text(l10n.noPublicWorks)),
                 ),
               for (final work in data.works) CommunityWorkTile(work: work),
               CommentSection(

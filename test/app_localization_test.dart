@@ -32,9 +32,20 @@ void main() {
     expect(AppLocalizations.supportedLocales.first, const Locale('ko'));
   });
 
-  test('문구가 없는 언어는 지원 목록에 올리지 않는다', () {
-    // 목록에만 올리면 그 언어 사용자는 한국어를 자기 언어인 줄 알고 본다.
-    // frontend는 ja·zh도 지원하지만 여기엔 그 문구가 없다(§11).
-    expect(AppLocalizations.supportedLocales, hasLength(2));
+  test('frontend와 같은 네 언어를 지원한다', () {
+    // 하나라도 빠지면 그 언어 기기에서 **두 앱이 서로 다른 언어로 뜬다** —
+    // 같은 사용자, 같은 기기, 같은 플랫폼인데.
+    expect(AppLocalizations.supportedLocales,
+        const [Locale('ko'), Locale('en'), Locale('ja'), Locale('zh')]);
+  });
+
+  test('네 언어가 같은 키를 다 갖는다', () {
+    // 키 하나를 한국어에만 넣으면 나머지 언어는 `_t`가 **조용히 한국어로 떨군다**.
+    // 화면은 멀쩡히 그려지고, 그 언어 사용자만 한국어 문장을 보게 된다.
+    final ko = AppLocalizations.table['ko']!.keys.toSet();
+    for (final code in ['en', 'ja', 'zh']) {
+      final theirs = AppLocalizations.table[code]!.keys.toSet();
+      expect(theirs, ko, reason: '$code에 없는 키: ${ko.difference(theirs)}');
+    }
   });
 }
