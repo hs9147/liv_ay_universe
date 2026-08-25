@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'ai_provenance.dart';
+import 'comics.dart';
+import 'ebooks.dart';
 import 'public_games.dart' show universeApiProvider;
+import 'reels.dart';
 
 /// community 작품 한 건 — 서버가 주는 **열람 투영**이다.
 ///
@@ -64,26 +67,47 @@ class CommunityWork {
 
 /// 작가 페이지. 작품이 없어도 오류가 아니다 — 발행을 내린 작가와 없는 작가를
 /// 구분할 수 없으므로 빈 페이지가 둘 다에 맞는 답이다.
+/// 작가가 낸 것 — **네 축 전부**(총괄 확정 2026-08).
+///
+/// 전에는 VN만 들고 있었다. 작가가 전자책·웹툰·쇼츠를 공개해도 자기 페이지에는
+/// 안 나왔다 — 페이지는 멀쩡히 뜨고 목록만 짧았다.
+///
+/// 축을 합치지 않고 나눠 든다. 화면이 축마다 다르게 열기 때문이다 — 전자책은
+/// 읽기, 웹툰은 이어보기, 쇼츠는 재생. 합쳐 두면 눌러 봐야 무엇인지 알게 된다.
 class AuthorPage {
   const AuthorPage({
     required this.authorUid,
     this.nickname = '',
     this.works = const [],
+    this.ebooks = const [],
+    this.comics = const [],
+    this.reels = const [],
   });
 
   final String authorUid;
   final String nickname;
   final List<CommunityWork> works;
+  final List<Ebook> ebooks;
+  final List<Comic> comics;
+  final List<Reel> reels;
 
-  bool get isEmpty => works.isEmpty;
+  bool get isEmpty =>
+      works.isEmpty && ebooks.isEmpty && comics.isEmpty && reels.isEmpty;
+
+  static List<T> _list<T>(
+          Map<String, dynamic> json, String key, T Function(Map<String, dynamic>) of) =>
+      ((json[key] as List<dynamic>?) ?? const [])
+          .cast<Map<String, dynamic>>()
+          .map(of)
+          .toList(growable: false);
 
   factory AuthorPage.fromJson(Map<String, dynamic> json) => AuthorPage(
         authorUid: json['author_uid'] as String,
         nickname: (json['nickname'] as String?) ?? '',
-        works: ((json['works'] as List<dynamic>?) ?? const [])
-            .cast<Map<String, dynamic>>()
-            .map(CommunityWork.fromJson)
-            .toList(growable: false),
+        works: _list(json, 'works', CommunityWork.fromJson),
+        ebooks: _list(json, 'ebooks', Ebook.fromJson),
+        comics: _list(json, 'comics', Comic.fromJson),
+        reels: _list(json, 'reels', Reel.fromJson),
       );
 }
 
