@@ -11,6 +11,36 @@ import 'package:liv_ay_universe/main.dart';
 /// `en_US`를 돌려주고, 한국어 기기까지 영어를 보게 될 뿐이다. 그 조용한 경로를
 /// 여기서 막는다.
 void main() {
+  test('치환 자리는 이 저장소 규약(`{이름}`)을 따른다', () {
+    // `{{이름}}`으로 쓰면 `_f`가 안쪽만 바꿔서 화면에 `{2} players`가 뜬다.
+    // 문구가 그대로 나오므로 화면 검사도 통과하고, 사람이 눈으로 볼 때까지 남는다.
+    final offenders = <String>[];
+    AppLocalizations.table.forEach((lang, entries) {
+      entries.forEach((key, value) {
+        if (value.contains('{{')) offenders.add('$lang/$key: $value');
+      });
+    });
+    expect(offenders, isEmpty, reason: '중괄호가 겹쳤습니다:\n${offenders.join("\n")}');
+  });
+
+  test('치환 자리를 쓰는 문구는 네 언어가 같은 이름을 쓴다', () {
+    // 한 언어만 `{count}`를 빠뜨리면 그 언어에서만 숫자가 사라진다.
+    final ko = AppLocalizations.table['ko']!;
+    final placeholders = RegExp(r'\{(\w+)\}');
+    for (final entry in ko.entries) {
+      final names = placeholders.allMatches(entry.value).map((m) => m.group(1)).toSet();
+      if (names.isEmpty) continue;
+      for (final lang in ['en', 'ja', 'zh']) {
+        final other = AppLocalizations.table[lang]?[entry.key];
+        if (other == null) continue;
+        final otherNames =
+            placeholders.allMatches(other).map((m) => m.group(1)).toSet();
+        expect(otherNames, names, reason: '$lang/${entry.key}');
+      }
+    }
+  });
+
+
   testWidgets('MaterialApp이 지역화 델리게이트와 지원 언어를 갖는다', (tester) async {
     // 셸을 띄우지 않고 앱이 만드는 MaterialApp만 본다. 통째로 띄우면 홈이
     // 네트워크·타이머를 걸어서, 확인하려는 것과 상관없는 이유로 실패한다.
