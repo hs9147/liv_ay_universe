@@ -8,7 +8,7 @@ import 'books_screen.dart';
 import 'comment_settings_screen.dart';
 import 'community_landing_screen.dart';
 import 'games_screen.dart';
-import 'my_books_screen.dart';
+import 'my_works_screen.dart';
 import 'reels_screen.dart';
 import 'section_screens.dart';
 import 'sign_in_screen.dart';
@@ -57,7 +57,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
           children: [
             ListTile(
               leading: const Icon(Icons.menu_book_outlined),
-              title: Text(l10n.myLibrary),
+              title: Text(l10n.myPublications),
               onTap: () => Navigator.of(ctx).pop('books'),
             ),
             ListTile(
@@ -78,7 +78,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
 
     if (action == 'books') {
       await Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const MyBooksScreen()));
+          MaterialPageRoute(builder: (_) => const MyWorksScreen()));
       return;
     }
     if (action == 'comments') {

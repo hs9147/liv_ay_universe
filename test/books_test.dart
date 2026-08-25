@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liv_ay_universe/screens/books_screen.dart';
 import 'package:liv_ay_universe/screens/ebook_reader_screen.dart';
-import 'package:liv_ay_universe/screens/my_books_screen.dart';
+import 'package:liv_ay_universe/screens/my_works_screen.dart';
+import 'package:liv_ay_universe/services/comics.dart';
 import 'package:liv_ay_universe/services/ebooks.dart';
+import 'package:liv_ay_universe/services/reels.dart';
 
 import 'support/app.dart';
 
@@ -106,10 +108,16 @@ void main() {
     });
   });
 
-  group('내 서재', () {
+  group('내 발행물 — 전자책 칸', () {
+    // 세 칸이 한 화면에 있으므로 나머지 둘도 비워 둔다. 안 그러면 다른 칸이
+    // 네트워크를 타고, 여기서 보려는 것과 상관없는 이유로 실패한다.
     Widget myBooks(List<MyBook> books) => ProviderScope(
-          overrides: [myBooksProvider.overrideWith((ref) async => books)],
-          child: testApp(MyBooksScreen()),
+          overrides: [
+            myBooksProvider.overrideWith((ref) async => books),
+            myComicsProvider.overrideWith((ref) async => const <MyComic>[]),
+            myReelsProvider.overrideWith((ref) async => const <MyReel>[]),
+          ],
+          child: testApp(const MyWorksScreen()),
         );
 
     testWidgets('공개 여부 상관없이 전부 보여준다', (tester) async {

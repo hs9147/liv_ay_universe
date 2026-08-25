@@ -136,7 +136,7 @@ class AppLocalizations {
   String get alreadyRated => _t('alreadyRated');
 
   // 셸·계정
-  String get myLibrary => _t('myLibrary');
+  String get myPublications => _t('myPublications');
   String get signIn => _t('signIn');
   String get signOut => _t('signOut');
   String get signedInAs => _t('signedInAs');
@@ -144,6 +144,9 @@ class AppLocalizations {
   String get signedOut => _t('signedOut');
   String get changeFailed => _t('changeFailed');
   String get noStudioBooks => _t('noStudioBooks');
+  String get noStudioComics => _t('noStudioComics');
+  String get noStudioReels => _t('noStudioReels');
+  String get tabReels => _t('tabReels');
   String get shopDescription => _t('shopDescription');
 
   // 로그인 화면
@@ -228,7 +231,10 @@ const Map<String, Map<String, String>> _l = {
     'alreadyRated': '이미 매긴 평가입니다 — 다시 보내면 값이 바뀝니다.',
 
     // 셸·계정
-    'myLibrary': '내 서재',
+    'myPublications': '내 발행물',
+    'tabReels': '쇼츠',
+    'noStudioComics': 'Studio에서 보낸 웹툰이 없습니다.',
+    'noStudioReels': 'Studio에서 보낸 쇼츠가 없습니다.',
     'signIn': '로그인',
     'signOut': '로그아웃',
     'signedInAs': '로그인한 계정',
@@ -318,7 +324,10 @@ const Map<String, Map<String, String>> _l = {
     'alreadyRated': 'You\'ve rated this before — sending again replaces it.',
 
     // 셸·계정
-    'myLibrary': 'My library',
+    'myPublications': 'My publications',
+    'tabReels': 'Shorts',
+    'noStudioComics': 'Nothing published from Studio yet.',
+    'noStudioReels': 'Nothing published from Studio yet.',
     'signIn': 'Sign in',
     'signOut': 'Sign out',
     'signedInAs': 'Signed in as',
@@ -408,7 +417,10 @@ const Map<String, Map<String, String>> _l = {
     'alreadyRated': 'すでに評価済みです — もう一度送ると値が変わります。',
 
     // 셸·계정
-    'myLibrary': 'マイライブラリ',
+    'myPublications': '発行した作品',
+    'tabReels': 'ショート',
+    'noStudioComics': 'Studioから届いたウェブトゥーンはありません。',
+    'noStudioReels': 'Studioから届いたショートはありません。',
     'signIn': 'ログイン',
     'signOut': 'ログアウト',
     'signedInAs': 'ログイン中のアカウント',
@@ -498,7 +510,10 @@ const Map<String, Map<String, String>> _l = {
     'alreadyRated': '你已评价过 — 再次提交会覆盖原值。',
 
     // 셸·계정
-    'myLibrary': '我的书架',
+    'myPublications': '我的发布',
+    'tabReels': '短片',
+    'noStudioComics': '没有从 Studio 发布的网络漫画。',
+    'noStudioReels': '没有从 Studio 发布的短片。',
     'signIn': '登录',
     'signOut': '退出登录',
     'signedInAs': '已登录账号',
