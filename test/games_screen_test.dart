@@ -153,31 +153,32 @@ void main() {
     expect(initialRatingScores(const MyRating()), {'fun': 3, 'function': 3, 'difficulty': 3});
   });
 
-  testWidgets('임베드가 없으면 실행 버튼을 내리고 이유를 적는다', (tester) async {
-    // 눌러 놓고 30초 뒤에 실패하는 것보다, 왜 못 누르는지 먼저 말하는 편이 낫다.
+  testWidgets('임베드가 없어도 규칙은 읽을 수 있다', (tester) async {
+    // 못 띄우는 것과 무슨 게임인지 못 보는 것은 다른 문제다. 실행 모듈이 없다는
+    // 안내는 그대로 두되, 규칙으로 가는 길은 막지 않는다.
     await tester.pumpWidget(_screen(const [
       PublicGame(gameId: 'bg_1', name: '우물고누', version: 1),
     ]));
     await tester.pumpAndSettle();
 
-    expect(find.text('실행'), findsNothing);
+    expect(find.text('규칙'), findsOneWidget);
     expect(find.text('이 빌드에는 게임 실행 모듈이 없습니다.'), findsOneWidget);
   });
 
-  testWidgets('임베드가 있으면 게임마다 실행 버튼이 선다', (tester) async {
+  testWidgets('게임마다 규칙 버튼이 선다', (tester) async {
     await tester.pumpWidget(_screen(const [
       PublicGame(gameId: 'bg_1', name: '우물고누', version: 1),
       PublicGame(gameId: 'bg_2', name: '장기', version: 1),
     ], embedded: true));
     await tester.pumpAndSettle();
 
-    expect(find.text('실행'), findsNWidgets(2));
-    // 버튼이 있으면 안내 문구는 할 말이 없다.
+    expect(find.text('규칙'), findsNWidgets(2));
+    // 임베드가 있으면 안내 문구는 할 말이 없다.
     expect(find.text('이 빌드에는 게임 실행 모듈이 없습니다.'), findsNothing);
   });
 
-  testWidgets('평가는 임베드와 무관하게 남는다', (tester) async {
-    // 실행을 붙이면서 평가를 밀어내지 않았는지 본다 — 둘은 다른 기능이다.
+  testWidgets('평가는 규칙과 무관하게 남는다', (tester) async {
+    // 규칙을 붙이면서 평가를 밀어내지 않았는지 본다 — 둘은 다른 기능이다.
     await tester.pumpWidget(_screen(const [
       PublicGame(gameId: 'bg_1', name: '우물고누', version: 1),
     ], embedded: true));

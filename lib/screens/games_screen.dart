@@ -7,7 +7,7 @@ import '../services/auth.dart';
 import '../services/game_host.dart';
 import '../services/public_games.dart';
 import 'author_screen.dart';
-import 'game_play_screen.dart';
+import 'game_rules_screen.dart';
 import 'sign_in_screen.dart';
 
 /// 게임 (VN 제외 — VN은 frontend 앱). Studio에서 작가가 공개로 전환한 보드게임이
@@ -83,11 +83,13 @@ class GamesScreen extends ConsumerWidget {
                         onPressed: () => _rate(context, ref, game),
                         child: Text(l10n.rate),
                       ),
-                      if (embedded)
-                        FilledButton(
-                          onPressed: () => _play(context, ref, game),
-                          child: Text(l10n.play),
-                        ),
+                      // 임베드가 없어도 **규칙은 읽을 수 있다** — 못 띄우는 것과
+                      // 무슨 게임인지 못 보는 것은 다른 문제다.
+                      FilledButton(
+                        onPressed: () =>
+                            _openRules(context, ref, game, embedded: embedded),
+                        child: Text(l10n.rules),
+                      ),
                     ],
                   ),
                 );
@@ -112,18 +114,22 @@ String _ratingLine(PublicGame game, AppLocalizations l10n) {
       game.version, r.fun, r.function, r.difficulty, r.count);
 }
 
-/// 게임을 연다. 목록은 로그인 없이 읽히지만 패키지는 아니다 — Unity가 그 토큰으로
-/// 직접 받아 오므로, 없는 채로 보내면 서버가 401로 끊는다(F2에서 사유가 그대로
-/// 올라오는 것은 확인됐다). 여기서 먼저 로그인을 받는 이유는 그 왕복을 아끼려는 것이지,
-/// 누가 열 수 있는지를 대신 판정하려는 것이 아니다 — 그건 여전히 서버가 정한다.
-Future<void> _play(BuildContext context, WidgetRef ref, PublicGame game) async {
-  if (ref.read(authUserProvider).value == null) {
-    final signedIn = await Navigator.of(context)
-        .push<bool>(MaterialPageRoute(builder: (_) => const SignInScreen()));
-    if (signedIn != true || !context.mounted) return;
-  }
+/// 게임을 연다 — **규칙을 먼저 보여주고**.
+///
+/// 목록에서 곧바로 실행하면 판이 뜬 뒤에야 무슨 게임인지 알게 된다. 51개가 전부 다른
+/// 게임인데 안내는 "말을 누르고 노란 원을 누르라" 한 줄이다. 규칙 화면이 그 사이에
+/// 선다 — 읽고 나서 거기서 실행을 누른다.
+///
+/// **로그인은 여기서 받지 않는다.** 규칙은 비로그인으로 읽히고(결정 33), 실행은
+/// 규칙 화면이 받는다. 읽기만 하려는 사람에게 로그인을 물으면 목록을 연 이유가 사라진다.
+Future<void> _openRules(BuildContext context, WidgetRef ref, PublicGame game,
+    {required bool embedded}) async {
   await Navigator.of(context).push(MaterialPageRoute(
-    builder: (_) => GamePlayScreen(gameId: game.gameId, name: game.name),
+    builder: (_) => GameRulesScreen(
+      gameId: game.gameId,
+      name: game.name,
+      embedded: embedded,
+    ),
   ));
 }
 

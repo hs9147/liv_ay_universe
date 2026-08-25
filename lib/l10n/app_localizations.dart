@@ -95,6 +95,10 @@ class AppLocalizations {
 
   // 가입 — frontend와 같은 구성(총괄 확정 2026-08). 필드도 규칙도 저쪽과 같다.
   String get commentSendFailed => _t('commentSendFailed');
+  String get rules => _t('rules');
+  String get rulesLoadFailed => _t('rulesLoadFailed');
+  String get rulesEmpty => _t('rulesEmpty');
+  String rulesPlayers(int count) => _f('rulesPlayers', {'count': count});
   String get signupTitle => _t('signupTitle');
   String get signupDescription => _t('signupDescription');
   String get signupNickname => _t('signupNickname');
@@ -231,6 +235,10 @@ const Map<String, Map<String, String>> _l = {
     'error_NETWORK_UNAVAILABLE': '서버와 연결할 수 없습니다.',
     'error_CONNECTION_TIMEOUT': '연결 시간이 초과되었습니다.',
     'commentSendFailed': '덧글을 보내지 못했습니다.',
+    'rules': '규칙',
+    'rulesLoadFailed': '규칙을 불러오지 못했습니다.',
+    'rulesEmpty': '적힌 규칙이 없습니다.',
+    'rulesPlayers': '{{count}}인',
     'signupTitle': '가입 정보',
     'signupDescription': '처음 오셨네요. 아래를 채우면 계정이 만들어집니다.',
     'signupNickname': '닉네임',
@@ -360,6 +368,10 @@ const Map<String, Map<String, String>> _l = {
     'error_NETWORK_UNAVAILABLE': 'Cannot reach the server.',
     'error_CONNECTION_TIMEOUT': 'The connection timed out.',
     'commentSendFailed': 'Could not send your comment.',
+    'rules': 'Rules',
+    'rulesLoadFailed': 'Could not load the rules.',
+    'rulesEmpty': 'No rules were written.',
+    'rulesPlayers': '{{count}} players',
     'signupTitle': 'Create your account',
     'signupDescription': 'First time here. Fill this in and your account is made.',
     'signupNickname': 'Nickname',
@@ -489,6 +501,10 @@ const Map<String, Map<String, String>> _l = {
     'error_NETWORK_UNAVAILABLE': 'サーバーに接続できません。',
     'error_CONNECTION_TIMEOUT': '接続がタイムアウトしました。',
     'commentSendFailed': 'コメントを送信できませんでした。',
+    'rules': 'ルール',
+    'rulesLoadFailed': 'ルールを読み込めませんでした。',
+    'rulesEmpty': '記載されたルールがありません。',
+    'rulesPlayers': '{{count}}人',
     'signupTitle': '登録情報',
     'signupDescription': 'はじめまして。以下を入力するとアカウントが作成されます。',
     'signupNickname': 'ニックネーム',
@@ -618,6 +634,10 @@ const Map<String, Map<String, String>> _l = {
     'error_NETWORK_UNAVAILABLE': '无法连接服务器。',
     'error_CONNECTION_TIMEOUT': '连接超时。',
     'commentSendFailed': '评论发送失败。',
+    'rules': '规则',
+    'rulesLoadFailed': '无法加载规则。',
+    'rulesEmpty': '没有已记录的规则。',
+    'rulesPlayers': '{{count}} 人',
     'signupTitle': '注册信息',
     'signupDescription': '初次见面。填写以下内容即可创建账号。',
     'signupNickname': '昵称',
