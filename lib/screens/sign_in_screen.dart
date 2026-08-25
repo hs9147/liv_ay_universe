@@ -7,17 +7,23 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart'
     show GoogleSignIn, GoogleSignInException, GoogleSignInExceptionCode;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
+
 import '../l10n/app_localizations.dart';
+import '../services/app_api.dart';
+import 'signup_dialog.dart';
 
 /// universe 로그인 — **기존 Liv-ay 계정으로 들어오는 자리**다 (결정 33).
 ///
 /// frontend `auth_screen.dart`의 제공자를 그대로 따른다(같은 Firebase 프로젝트·같은
-/// 웹 클라이언트 ID·같은 패키지 버전). 다만 **가입 흐름은 옮기지 않았다.** frontend는
-/// 신규 사용자에게 닉네임·생년월일·약관 동의를 받고 app-api `/auth/register`로 프로필을
-/// 만드는데, universe는 그 프로필을 쓰지 않는다 — 여기서 계정이 필요한 유일한 동작인
-/// 평가는 uid만 쓴다. 그 흐름을 반쪽만 옮기면 약관 동의의 기준이 앱마다 달라지므로,
-/// 옮기려면 app-api 클라이언트와 약관 화면을 함께 가져와야 한다(총괄 확인 사항).
+/// 웹 클라이언트 ID·같은 패키지 버전). **가입 흐름도 같은 구성이다** — 총괄 확정
+/// 2026-08. 신규 사용자에게 닉네임·생년월일·약관 동의를 받고 app-api
+/// `/auth/register`로 프로필을 만든다.
+///
+/// universe 자체는 그 프로필을 쓰지 않는다(평가는 uid만 쓴다). 그래도 같은 것을 받는
+/// 이유는 **약관 동의의 기준이 앱마다 달라지면 안 되기 때문이다.** 한 계정이 두 앱에
+/// 걸쳐 있는데 동의한 문서가 다르면, 무엇에 동의했는지 아무도 말할 수 없다.
 ///
 /// 익명 로그인은 넣지 않았다. frontend에는 있지만, universe에서 계정이 필요한 이유가
 /// 평가 하나뿐이고 평가는 **한 사람당 한 번**(결정 29)에 최소 인원 기준(결정 30)이
@@ -25,19 +31,16 @@ import '../l10n/app_localizations.dart';
 ///
 /// 성공하면 `true`를 들고 pop한다. 부른 쪽이 하던 일을 이어서 하면 된다.
 ///
-/// **빌드 준비물** — 이 저장소에는 아직 `android/`·`ios/`가 없다(Dart 스캐폴드).
-/// `flutter create`로 플랫폼 프로젝트를 만든 뒤 Firebase 콘솔·플랫폼 설정이 있어야
-/// 실제로 로그인된다: `flutterfire configure`(firebase_options.dart), Android SHA-1
-/// 등록, iOS `CFBundleURLSchemes`(REVERSED_CLIENT_ID), Apple은 Sign in with Apple
-/// entitlement + Firebase 콘솔에서 제공자 활성화. frontend가 이미 거친 절차다.
-class SignInScreen extends StatefulWidget {
+/// **가입은 app-api를 부른다** — universe-api가 아니다(결정 31). `/auth/register`는
+/// `app_api.py`에만 마운트돼 있으므로 `LIVAY_APP_API_URL`이 주입돼 있어야 한다.
+class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key});
 
   @override
-  State<SignInScreen> createState() => _SignInScreenState();
+  ConsumerState<SignInScreen> createState() => _SignInScreenState();
 }
 
-class _SignInScreenState extends State<SignInScreen> {
+class _SignInScreenState extends ConsumerState<SignInScreen> {
   String? _busy;
 
   @override
@@ -58,15 +61,69 @@ class _SignInScreenState extends State<SignInScreen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
+  /// Firebase 로그인 뒤 **서버 계정까지** 맞춘다. frontend와 같은 순서다.
+  ///
+  /// 신규면 가입 입력을 받아 `/auth/register`로 보낸다. 취소하면 Firebase 쪽만 로그인된
+  /// 반쪽 상태가 남으므로 **로그아웃까지 되돌린다** — 그 상태로 두면 다음에 들어올 때
+  /// 신규가 아니어서 가입 입력을 다시 못 받고, 계정 없는 uid로 평가가 401을 맞는다.
+  ///
+  /// 재로그인에도 부른다. `/auth/register`는 멱등이고, 그 김에 device_id·device_locale이
+  /// 최신으로 갱신된다. 이때는 실패해도 로그인을 되돌리지 않는다 — 이미 있는 계정이라
+  /// 갱신이 안 된 것뿐이고, 로그인을 막을 이유가 아니다.
+  Future<void> _afterSignIn(UserCredential uc, {String? suggestedName}) async {
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    final client = ref.read(appApiProvider);
+    final locale = Localizations.localeOf(context).languageCode;
+    final isNew = uc.additionalUserInfo?.isNewUser ?? false;
+
+    if (!isNew) {
+      try {
+        await registerUser(client, uc.user?.displayName ?? '',
+            deviceLocale: locale);
+      } catch (_) {}
+      if (mounted) _done();
+      return;
+    }
+
+    final signup = await showSignupDialog(context, suggested: suggestedName);
+    if (!mounted) return;
+    if (signup == null) {
+      await FirebaseAuth.instance.signOut();
+      if (mounted) setState(() => _busy = null);
+      return;
+    }
+
+    try {
+      await registerUser(
+        client,
+        signup.nickname.isEmpty ? (suggestedName ?? '') : signup.nickname,
+        deviceLocale: locale,
+        birthDate: formatDate(signup.birthDate),
+      );
+      if (signup.notificationAgreed) {
+        // 선택 항목이라 실패해도 가입을 되돌리지 않는다.
+        try {
+          await patchNotifications(client, true);
+        } catch (_) {}
+      }
+    } catch (_) {
+      await FirebaseAuth.instance.signOut();
+      _failed(l10n.signupFailed);
+      return;
+    }
+    if (mounted) _done();
+  }
+
   Future<void> _google() async {
     final l10n = AppLocalizations.of(context);
     setState(() => _busy = 'google');
     try {
       final account = await GoogleSignIn.instance.authenticate();
-      await FirebaseAuth.instance.signInWithCredential(
+      final uc = await FirebaseAuth.instance.signInWithCredential(
         GoogleAuthProvider.credential(idToken: account.authentication.idToken),
       );
-      if (mounted) _done();
+      await _afterSignIn(uc, suggestedName: account.displayName?.split(' ').first);
     } on GoogleSignInException catch (e) {
       // 사용자가 취소한 것은 실패가 아니다 — 아무 말도 하지 않는다.
       if (e.code == GoogleSignInExceptionCode.canceled ||
@@ -97,11 +154,12 @@ class _SignInScreenState extends State<SignInScreen> {
         ],
         nonce: sha256.convert(utf8.encode(rawNonce)).toString(),
       );
-      await FirebaseAuth.instance.signInWithCredential(
+      final uc = await FirebaseAuth.instance.signInWithCredential(
         OAuthProvider('apple.com')
             .credential(idToken: apple.identityToken, rawNonce: rawNonce),
       );
-      if (mounted) _done();
+      // Apple은 첫 로그인에만 이름을 준다. 그 뒤로는 null이라 신규일 때만 쓸모가 있다.
+      await _afterSignIn(uc, suggestedName: apple.givenName);
     } on SignInWithAppleAuthorizationException catch (e) {
       if (e.code == AuthorizationErrorCode.canceled) {
         if (mounted) setState(() => _busy = null);
@@ -124,9 +182,12 @@ class _SignInScreenState extends State<SignInScreen> {
 
     setState(() => _busy = 'email');
     try {
-      await FirebaseAuth.instance.signInWithEmailAndPassword(
+      // 이메일은 **기존 계정으로 들어오는 길**이다(여기서 새 계정을 만들지 않는다).
+      // 그래도 _afterSignIn을 거치는 이유는 device_id·device_locale 갱신 때문이고,
+      // 혹시 isNewUser로 오면 가입 입력을 받아야 하기 때문이다.
+      final uc = await FirebaseAuth.instance.signInWithEmailAndPassword(
           email: input.email, password: input.password);
-      if (mounted) _done();
+      await _afterSignIn(uc);
     } on FirebaseAuthException catch (e) {
       // 어느 쪽이 틀렸는지 말하지 않는다 — 가입 여부를 확인시켜 주는 응답이 된다.
       _failed(e.code == 'network-request-failed'

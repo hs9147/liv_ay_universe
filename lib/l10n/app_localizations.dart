@@ -77,6 +77,27 @@ class AppLocalizations {
   // 공통
   String get retry => _t('retry');
   String get cancel => _t('cancel');
+
+  // 가입 — frontend와 같은 구성(총괄 확정 2026-08). 필드도 규칙도 저쪽과 같다.
+  String get signupTitle => _t('signupTitle');
+  String get signupDescription => _t('signupDescription');
+  String get signupNickname => _t('signupNickname');
+  String get signupNicknameHint => _t('signupNicknameHint');
+  String get signupBirthDate => _t('signupBirthDate');
+  String get signupBirthDateHint => _t('signupBirthDateHint');
+  String get signupBirthDateRequired => _t('signupBirthDateRequired');
+  String get signupUnder14 => _t('signupUnder14');
+  String get signupAgreeTerms => _t('signupAgreeTerms');
+  String get signupAgreePrivacy => _t('signupAgreePrivacy');
+  String get signupAgreeNotification => _t('signupAgreeNotification');
+  String get signupTermsRequired => _t('signupTermsRequired');
+  String get signupPrivacyRequired => _t('signupPrivacyRequired');
+  String get signupSubmit => _t('signupSubmit');
+  String get signupView => _t('signupView');
+  String get signupFailed => _t('signupFailed');
+  String get termsTitle => _t('termsTitle');
+  String get privacyTitle => _t('privacyTitle');
+  String get termsLoadFailed => _t('termsLoadFailed');
   String get delete => _t('delete');
   String get send => _t('send');
   String get listLoadFailed => _t('listLoadFailed');
@@ -176,6 +197,25 @@ const Map<String, Map<String, String>> _l = {
     // 공통
     'retry': '다시 시도',
     'cancel': '취소',
+    'signupTitle': '가입 정보',
+    'signupDescription': '처음 오셨네요. 아래를 채우면 계정이 만들어집니다.',
+    'signupNickname': '닉네임',
+    'signupNicknameHint': '12자까지',
+    'signupBirthDate': '생년월일',
+    'signupBirthDateHint': '생년월일 선택',
+    'signupBirthDateRequired': '생년월일을 선택해 주세요.',
+    'signupUnder14': '만 14세 이상만 가입할 수 있습니다.',
+    'signupAgreeTerms': '이용약관에 동의합니다 (필수)',
+    'signupAgreePrivacy': '개인정보 처리방침에 동의합니다 (필수)',
+    'signupAgreeNotification': '알림 수신에 동의합니다 (선택)',
+    'signupTermsRequired': '이용약관에 동의하셔야 합니다.',
+    'signupPrivacyRequired': '개인정보 처리방침에 동의하셔야 합니다.',
+    'signupSubmit': '가입',
+    'signupView': '보기',
+    'signupFailed': '가입하지 못했습니다. 잠시 후 다시 시도해 주세요.',
+    'termsTitle': '이용약관',
+    'privacyTitle': '개인정보 처리방침',
+    'termsLoadFailed': '문서를 지금 불러올 수 없습니다. 네트워크를 확인해 주세요.',
     'delete': '지우기',
     'send': '보내기',
     'listLoadFailed': '목록을 불러오지 못했습니다.',
@@ -270,6 +310,25 @@ const Map<String, Map<String, String>> _l = {
     // 공통
     'retry': 'Retry',
     'cancel': 'Cancel',
+    'signupTitle': 'Create your account',
+    'signupDescription': 'First time here. Fill this in and your account is made.',
+    'signupNickname': 'Nickname',
+    'signupNicknameHint': 'Up to 12 characters',
+    'signupBirthDate': 'Date of birth',
+    'signupBirthDateHint': 'Pick a date',
+    'signupBirthDateRequired': 'Please pick your date of birth.',
+    'signupUnder14': 'You must be at least 14 to sign up.',
+    'signupAgreeTerms': 'I agree to the Terms of Service (required)',
+    'signupAgreePrivacy': 'I agree to the Privacy Policy (required)',
+    'signupAgreeNotification': 'I agree to receive notifications (optional)',
+    'signupTermsRequired': 'You must agree to the Terms of Service.',
+    'signupPrivacyRequired': 'You must agree to the Privacy Policy.',
+    'signupSubmit': 'Sign up',
+    'signupView': 'View',
+    'signupFailed': 'Could not sign you up. Please try again shortly.',
+    'termsTitle': 'Terms of Service',
+    'privacyTitle': 'Privacy Policy',
+    'termsLoadFailed': 'Cannot load the document right now. Check your connection.',
     'delete': 'Delete',
     'send': 'Send',
     'listLoadFailed': 'Couldn\'t load the list.',
@@ -364,6 +423,25 @@ const Map<String, Map<String, String>> _l = {
     // 공통
     'retry': '再試行',
     'cancel': 'キャンセル',
+    'signupTitle': '登録情報',
+    'signupDescription': 'はじめまして。以下を入力するとアカウントが作成されます。',
+    'signupNickname': 'ニックネーム',
+    'signupNicknameHint': '12文字まで',
+    'signupBirthDate': '生年月日',
+    'signupBirthDateHint': '生年月日を選択',
+    'signupBirthDateRequired': '生年月日を選択してください。',
+    'signupUnder14': '満14歳以上のみ登録できます。',
+    'signupAgreeTerms': '利用規約に同意します（必須）',
+    'signupAgreePrivacy': 'プライバシーポリシーに同意します（必須）',
+    'signupAgreeNotification': '通知の受信に同意します（任意）',
+    'signupTermsRequired': '利用規約への同意が必要です。',
+    'signupPrivacyRequired': 'プライバシーポリシーへの同意が必要です。',
+    'signupSubmit': '登録',
+    'signupView': '見る',
+    'signupFailed': '登録できませんでした。しばらくしてからもう一度お試しください。',
+    'termsTitle': '利用規約',
+    'privacyTitle': 'プライバシーポリシー',
+    'termsLoadFailed': '今は文書を読み込めません。通信環境をご確認ください。',
     'delete': '削除',
     'send': '送信',
     'listLoadFailed': '一覧を読み込めませんでした。',
@@ -458,6 +536,25 @@ const Map<String, Map<String, String>> _l = {
     // 공통
     'retry': '重试',
     'cancel': '取消',
+    'signupTitle': '注册信息',
+    'signupDescription': '初次见面。填写以下内容即可创建账号。',
+    'signupNickname': '昵称',
+    'signupNicknameHint': '最多 12 个字',
+    'signupBirthDate': '出生日期',
+    'signupBirthDateHint': '选择出生日期',
+    'signupBirthDateRequired': '请选择出生日期。',
+    'signupUnder14': '需年满 14 周岁才能注册。',
+    'signupAgreeTerms': '我同意服务条款（必填）',
+    'signupAgreePrivacy': '我同意隐私政策（必填）',
+    'signupAgreeNotification': '我同意接收通知（选填）',
+    'signupTermsRequired': '需要同意服务条款。',
+    'signupPrivacyRequired': '需要同意隐私政策。',
+    'signupSubmit': '注册',
+    'signupView': '查看',
+    'signupFailed': '注册失败，请稍后再试。',
+    'termsTitle': '服务条款',
+    'privacyTitle': '隐私政策',
+    'termsLoadFailed': '目前无法加载文档，请检查网络。',
     'delete': '删除',
     'send': '发送',
     'listLoadFailed': '无法加载列表。',

@@ -4,9 +4,15 @@
 // 백엔드에서 라우트 이름이 바뀌면 앱은 404를 받고 화면에는 "목록을 불러오지
 // 못했습니다"만 떴다 — 어디서도 계약이 깨졌다고 말해 주지 않는다.
 //
-// **universe-api만 본다.** 이 앱은 다른 배포 단위를 부르지 않는다(결정 15-4 —
-// 데이터 접근은 backend 경유 전용). app-api에만 있는 경로를 부르고 있으면 그것도
-// 결함이므로, "백엔드 어딘가에는 있다"로 만족하지 않는다.
+// **어느 단위를 부르는지까지 본다.** 열람·평가는 universe-api지만, **계정과 지갑은
+// app-api에 남는다**(결정 31 — 지갑에 네트워크 경계를 넣지 않는다). 그래서 "백엔드
+// 어딘가에는 있다"로 만족하지 않고, 파일이 부르도록 허락된 단위에 있는지를 본다:
+//
+//   app_api.dart  → app-api      (가입·계정·지갑)
+//   그 외          → universe-api (발행물 열람·평가)
+//
+// 이 경계가 흐려지면 결정 31이 정한 배포 단위가 코드에서 의미를 잃는다 — app-api
+// 경로가 아무 파일에서나 튀어나오면 무엇이 어느 단위에 묶여 있는지 아무도 모른다.
 //
 // 스냅숏 갱신: 백엔드 저장소에서
 //   UPDATE_OPENAPI_SNAPSHOT=1 pytest tests/test_openapi_snapshot.py
@@ -30,23 +36,30 @@ void main() {
   Set<String> pathsOf(String unit) =>
       (snapshot[unit] as Map<String, dynamic>).keys.map(_normalize).toSet();
 
-  test('services의 모든 경로가 universe-api에 존재한다', () {
+  test('services의 모든 경로가 허락된 배포 단위에 존재한다', () {
     final universe = pathsOf('universe');
-    final elsewhere = pathsOf('app').union(pathsOf('media'));
+    final app = pathsOf('app');
+    final media = pathsOf('media');
 
     final missing = <String>{};
     final wrongUnit = <String>{};
 
     for (final file in Directory('lib/services').listSync().whereType<File>()) {
       if (!file.path.endsWith('.dart')) continue;
+      // app-api를 부르는 자리는 app_api.dart 하나다. 그 규칙이 여기서 지켜진다.
+      final callsAppApi = file.path.endsWith('app_api.dart');
+      final allowed = callsAppApi ? app : universe;
+      final other = callsAppApi ? universe.union(media) : app.union(media);
+      final allowedName = callsAppApi ? 'app-api' : 'universe-api';
+
       for (final m in RegExp(r"'(/api/v1[^']*)'").allMatches(file.readAsStringSync())) {
         var path = m.group(1)!;
         final q = path.indexOf('?');
         if (q >= 0) path = path.substring(0, q);
         final normalized = _normalize(path);
-        if (universe.contains(normalized)) continue;
-        if (elsewhere.contains(normalized)) {
-          wrongUnit.add('$path → universe-api에 없고 다른 단위에 있다');
+        if (allowed.contains(normalized)) continue;
+        if (other.contains(normalized)) {
+          wrongUnit.add('${file.path}: $path → $allowedName에 없고 다른 단위에 있다');
         } else {
           missing.add(path);
         }
@@ -56,8 +69,8 @@ void main() {
     expect(
       wrongUnit,
       isEmpty,
-      reason: 'universe는 universe-api만 부른다(결정 15-4). 다른 단위의 경로를 '
-          '부르고 있습니다:\n${wrongUnit.join("\n")}',
+      reason: '파일이 부르도록 허락되지 않은 단위의 경로입니다(결정 31):\n'
+          '${wrongUnit.join("\n")}',
     );
     expect(
       missing,
