@@ -46,6 +46,9 @@ void main() {
 
     for (final file in Directory('lib/services').listSync().whereType<File>()) {
       if (!file.path.endsWith('.dart')) continue;
+      // api_client.dart는 경로를 **부르는** 파일이 아니라 클라이언트 자체다. 접두사
+      // 상수('/api/v1')와 멱등 목록이 들어 있어 여기서 보면 호출로 오인된다.
+      if (file.path.endsWith('api_client.dart')) continue;
       // app-api를 부르는 자리는 app_api.dart 하나다. 그 규칙이 여기서 지켜진다.
       final callsAppApi = file.path.endsWith('app_api.dart');
       final allowed = callsAppApi ? app : universe;
