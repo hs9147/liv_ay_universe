@@ -83,7 +83,7 @@ void main() {
     // 실측에서 앱은 영어인데 게임 화면만 한국어였다: 앱바는 `틱택토`, 본문은
     // `Tic-tac-toe`, 실패는 `게임을 열지 못했습니다.`. 문구를 만든 자리(서비스·
     // 네이티브)가 언어를 정하고 있었기 때문이다.
-    const keys = ['gameOpening', 'gameRunning', 'gameOpenFailed', 'gameHostMissing'];
+    const keys = ['gameOpening', 'gameRunning', 'gameOpenFailed', 'gameHostMissing', 'gameSignInToPlay'];
     for (final code in AppLocalizations.supportedLocales.map((l) => l.languageCode)) {
       for (final key in keys) {
         final text = AppLocalizations.table[code]![key];

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/api_client.dart';
+import '../services/auth.dart';
 import '../services/game_rules.dart';
 import 'game_play_screen.dart';
 
@@ -33,6 +34,13 @@ class GameRulesScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final rules = ref.watch(gameRulesProvider((gameId: gameId, locale: locale)));
+    // **실행에는 계정이 필요하다.** 목록과 규칙은 누구나 보지만(boardgame_packages의
+    // 그 둘은 인증이 없다), 정의를 받는 엔드포인트는 Authorization을 요구한다 —
+    // 결정 33의 "브라우징은 비인증"이 거기까지는 아니다.
+    //
+    // 이걸 화면이 모르면 버튼이 눌리고 게임이 뜨다가 422로 죽는다. 실측에서 그랬다:
+    // 판이 뜨기를 기다리다 "Couldn't open the game. fetch failed (422)"를 만난다.
+    final signedIn = ref.watch(authUserProvider).value != null;
 
     return Scaffold(
       appBar: AppBar(title: Text(name)),
@@ -61,13 +69,27 @@ class GameRulesScreen extends ConsumerWidget {
         ),
         data: (book) => _Rules(book: book, l10n: l10n),
       ),
-      floatingActionButton: embedded
+      // 못 누를 버튼을 그리지 않는다. 대신 왜 못 누르는지 그 자리에 적는다 —
+      // 버튼이 사라진 이유를 알 수 없으면 그것도 고장으로 읽힌다.
+      floatingActionButton: embedded && signedIn
           ? FloatingActionButton.extended(
               onPressed: () => Navigator.of(context).push(MaterialPageRoute(
                 builder: (_) => GamePlayScreen(gameId: gameId, name: name),
               )),
               icon: const Icon(Icons.play_arrow),
               label: Text(l10n.play),
+            )
+          : null,
+      bottomNavigationBar: embedded && !signedIn
+          ? SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  l10n.gameSignInToPlay,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
             )
           : null,
     );

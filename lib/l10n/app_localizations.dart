@@ -169,6 +169,7 @@ class AppLocalizations {
   String get gameOpening => _t('gameOpening');
   String get gameRunning => _t('gameRunning');
   String get gameOpenFailed => _t('gameOpenFailed');
+  String get gameSignInToPlay => _t('gameSignInToPlay');
   String get play => _t('play');
   String get rate => _t('rate');
   String ratingNone(Object v) => _f('ratingNone', {'v': v});
@@ -310,6 +311,7 @@ const Map<String, Map<String, String>> _l = {
     'gameOpening': '게임을 여는 중입니다…',
     'gameRunning': '게임이 실행 중입니다.',
     'gameOpenFailed': '게임을 열지 못했습니다.',
+    'gameSignInToPlay': '게임을 실행하려면 로그인이 필요합니다.',
     'play': '실행',
     'rate': '평가',
     'ratingNone': 'v{v} · 평가 없음',
@@ -342,7 +344,7 @@ const Map<String, Map<String, String>> _l = {
     'networkFailed': '네트워크에 연결하지 못했습니다.',
     'wrongCredentials': '이메일 또는 비밀번호가 맞지 않습니다.',
     'signInFailed': '로그인에 실패했습니다.',
-    'signInBlurb': 'Liv-ay 계정으로 로그인하면 게임을 평가할 수 있습니다.\n둘러보기는 로그인 없이도 됩니다.',
+    'signInBlurb': 'Liv-ay 계정으로 로그인하면 게임을 실행하고 평가할 수 있습니다.\n둘러보기와 규칙 읽기는 로그인 없이도 됩니다.',
     'continueWithGoogle': 'Google로 계속',
     'continueWithApple': 'Apple로 계속',
     'signInWithEmail': '이메일로 로그인',
@@ -446,6 +448,7 @@ const Map<String, Map<String, String>> _l = {
     'gameOpening': 'Opening the game…',
     'gameRunning': 'The game is running.',
     'gameOpenFailed': "Couldn't open the game.",
+    'gameSignInToPlay': 'Sign in to play this game.',
     'play': 'Play',
     'rate': 'Rate',
     'ratingNone': 'v{v} · no ratings',
@@ -478,7 +481,7 @@ const Map<String, Map<String, String>> _l = {
     'networkFailed': 'Couldn\'t reach the network.',
     'wrongCredentials': 'That email or password is incorrect.',
     'signInFailed': 'Sign-in failed.',
-    'signInBlurb': 'Sign in with a Liv-ay account to rate games.\nBrowsing works without signing in.',
+    'signInBlurb': 'Sign in with a Liv-ay account to play and rate games.\nBrowsing and reading the rules work without signing in.',
     'continueWithGoogle': 'Continue with Google',
     'continueWithApple': 'Continue with Apple',
     'signInWithEmail': 'Sign in with email',
@@ -582,6 +585,7 @@ const Map<String, Map<String, String>> _l = {
     'gameOpening': 'ゲームを開いています…',
     'gameRunning': 'ゲームが実行中です。',
     'gameOpenFailed': 'ゲームを開けませんでした。',
+    'gameSignInToPlay': 'ゲームをプレイするにはログインが必要です。',
     'play': 'プレイ',
     'rate': '評価',
     'ratingNone': 'v{v}・評価なし',
@@ -614,7 +618,7 @@ const Map<String, Map<String, String>> _l = {
     'networkFailed': 'ネットワークに接続できませんでした。',
     'wrongCredentials': 'メールアドレスまたはパスワードが違います。',
     'signInFailed': 'ログインに失敗しました。',
-    'signInBlurb': 'Liv-ayアカウントでログインするとゲームを評価できます。\n閲覧はログインなしでもできます。',
+    'signInBlurb': 'Liv-ayアカウントでログインするとゲームをプレイし、評価できます。\n閲覧とルールの確認はログインなしでもできます。',
     'continueWithGoogle': 'Googleで続ける',
     'continueWithApple': 'Appleで続ける',
     'signInWithEmail': 'メールでログイン',
@@ -718,6 +722,7 @@ const Map<String, Map<String, String>> _l = {
     'gameOpening': '正在打开游戏…',
     'gameRunning': '游戏正在运行。',
     'gameOpenFailed': '无法打开游戏。',
+    'gameSignInToPlay': '运行游戏需要登录。',
     'play': '运行',
     'rate': '评价',
     'ratingNone': 'v{v} · 暂无评价',
@@ -750,7 +755,7 @@ const Map<String, Map<String, String>> _l = {
     'networkFailed': '无法连接网络。',
     'wrongCredentials': '邮箱或密码不正确。',
     'signInFailed': '登录失败。',
-    'signInBlurb': '使用 Liv-ay 账号登录即可评价游戏。\n浏览无需登录。',
+    'signInBlurb': '使用 Liv-ay 账号登录即可运行和评价游戏。\n浏览和查看规则无需登录。',
     'continueWithGoogle': '使用 Google 继续',
     'continueWithApple': '使用 Apple 继续',
     'signInWithEmail': '使用邮箱登录',
