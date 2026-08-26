@@ -90,9 +90,20 @@ class GameHostPlugin(private val activity: Activity) :
         UnityBridgeRelay.attach(this)
 
         try {
-            activity.startActivity(
-                Intent(activity, unityActivity).putExtra(EXTRA_LAUNCH, payload)
-            )
+            // **이미 떠 있는 게임에는 인텐트가 닿지 않는다.** UnityPlayerGameActivity는
+            // launchMode=singleTask라(Unity가 export한 매니페스트가 정한다) 두 번째
+            // startActivity는 onNewIntent만 부르고, GameBridge.Start()는 다시 돌지 않는다.
+            // 실측에서 두 번째 Play가 검은 화면 그대로였다.
+            //
+            // 그래서 살아 있으면 메시지로 보낸다. GameBridge.LaunchGame이 그 경로를
+            // 위해 public으로 열려 있다(GameBridge.cs 파일 주석).
+            //
+            // extra는 두 경우 모두 싣는다: 그 사이 Activity가 죽었으면 새로 뜨면서
+            // Start()가 그것을 읽는다. 둘 다 일어나도 중복 실행은 없다 — 새로 뜬
+            // 경우엔 currentActivity가 null이라 메시지를 보내지 않았을 것이다.
+            val alive = liveUnityActivity()
+            activity.startActivity(Intent(activity, unityActivity).putExtra(EXTRA_LAUNCH, payload))
+            if (alive != null) sendToUnity("LaunchGame", payload)
             result.success(null)
         } catch (e: Exception) {
             result.error("launch_failed", e.message ?: "게임을 띄우지 못했습니다.", null)
@@ -106,18 +117,30 @@ class GameHostPlugin(private val activity: Activity) :
      * 남고, finish만 하면 Activity 뒤에서 NetworkBoot가 계속 돈다.
      */
     private fun quit() {
-        val player = unityClass(UNITY_PLAYER) ?: return
         try {
-            player.getMethod(
-                "UnitySendMessage", String::class.java, String::class.java, String::class.java
-            ).invoke(null, "GameBridge", "QuitGame", "")
-
-            val current = player.getField("currentActivity").get(null) as? Activity
-            current?.finish()
+            sendToUnity("QuitGame", "")
+            liveUnityActivity()?.finish()
         } catch (e: Exception) {
             // 화면이 할 수 있는 일이 없다. quit 이벤트가 안 오면 Dart 쪽이 화면을 닫는다.
             Log.w(TAG, "quit 실패", e)
         }
+    }
+
+    /// 지금 살아 있는 Unity Activity. 없으면(아직 안 떴거나 이미 끝났으면) null이다.
+    private fun liveUnityActivity(): Activity? = try {
+        unityClass(UNITY_PLAYER)?.getField("currentActivity")?.get(null) as? Activity
+    } catch (e: Exception) {
+        Log.w(TAG, "currentActivity 조회 실패", e)
+        null
+    }
+
+    /// GameBridge의 메서드를 이름으로 부른다. 리플렉션인 이유는 unityLibrary가 없는
+    /// 빌드에서도 이 파일이 컴파일돼야 하기 때문이다.
+    private fun sendToUnity(method: String, arg: String) {
+        val player = unityClass(UNITY_PLAYER) ?: return
+        player.getMethod(
+            "UnitySendMessage", String::class.java, String::class.java, String::class.java
+        ).invoke(null, "GameBridge", method, arg)
     }
 
     // ---------------------------------------------------------------
