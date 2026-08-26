@@ -122,18 +122,64 @@ class GameHostPlugin(private val activity: Activity) :
     private fun quit() {
         try {
             sendToUnity("QuitGame", "")
-            liveUnityActivity()?.finish()
+            closeGameActivity()
         } catch (e: Exception) {
             // 화면이 할 수 있는 일이 없다. quit 이벤트가 안 오면 Dart 쪽이 화면을 닫는다.
             Log.w(TAG, "quit 실패", e)
         }
     }
 
-    /// 게임 화면을 닫는다. 닫기만 하면 된다 — 매니페스트에서 게임 액티비티의
-    /// 런처 필터를 걷어냈으므로 호스트와 같은 태스크에 들어가고, finish하면 그 아래
-    /// 화면으로 자연스럽게 돌아온다.
+    /**
+     * 게임 화면을 내린다. **finish가 아니라 UnityPlayer.unload()다.**
+     *
+     * 실측(2026-08-27, 에뮬레이터): finish를 부르면
+     * `UnityPlayerGameActivity.onDestroy()`가 `mUnityPlayer.destroy()`를 부르고,
+     * 그것이 Unity 런타임을 통째로 내리면서 **프로세스를 죽인다**
+     * (logcat `Unity: Quitting process`). UaaL에서 그 프로세스는 게임만이 아니라
+     * Flutter 호스트까지 들어 있는 하나라, 게임에서 나오려던 백 키가 앱을 끄는
+     * 버튼이 됐다. 런타임의 `Application.wantsToQuit`으로 거부해 봐도 소용이 없다 —
+     * 종료를 시작한 것이 Unity가 아니라 우리이기 때문이다.
+     *
+     * `unload()`는 플레이어만 내리고 프로세스를 남긴다. 그리고 그 끝에서 Unity가
+     * `onUnityPlayerUnloaded()`를 부르는데, 그 기본 구현이 `moveTaskToBack(true)`다 —
+     * 게임 태스크가 뒤로 물러나고 호스트 태스크가 앞에 선다. 우리가 따로 돌려보낼
+     * 일이 없다. **그 콜백은 처음부터 이 경로를 위해 있던 것이다.**
+     *
+     * 리플렉션인 이유는 이 파일이 unityLibrary 없는 빌드에서도 컴파일돼야 하기
+     * 때문이다(클래스 주석 참조). 어느 단계든 실패하면 finish로 떨어진다 — 앱이
+     * 죽더라도 게임에 갇히는 것보다는 낫다.
+     *
+     * **아직 남은 것 — 두 번째 나가기.** 실측(2026-08-27):
+     *
+     *   1회차 나가기: 이 메서드가 불리고(`closeGameActivity` 로그), unload가 돌고,
+     *                프로세스가 산다. 규칙 화면으로 정상 복귀. 재실행도 된다.
+     *   2회차 나가기: 이 메서드가 **아예 불리지 않는다**(로그 없음). 대신 런타임의
+     *                `wantsToQuit`이 먼저 뜨고, false를 돌려줘도 35ms 뒤
+     *                `Quitting process`가 찍히며 앱이 죽는다.
+     *
+     * 즉 2회차에는 quit 이벤트가 Unity에서 여기까지 오지 않는다. unload 뒤 다시 로드된
+     * 런타임에서 이벤트 통로가 살아나지 않는 것으로 보이지만, `UnityBridgeRelay`의
+     * 한 번만-연결 플래그를 걷어내도 증상이 그대로였다 — 원인은 아직 모른다.
+     *
+     * 고치기 전 상태보다는 낫다: 예전에는 **첫 번째** 백 키가 곧바로 앱을 죽였다.
+     */
     private fun closeGameActivity() {
-        liveUnityActivity()?.finish()
+        val activity = liveUnityActivity()
+        // **이 줄을 지우지 말 것.** 아래 남은 결함(두 번째 나가기)을 쫓을 때, 이벤트가
+        // 여기까지 왔는지 아닌지가 갈림길이다. 로그가 없으면 unload를 의심하게 되는데
+        // 실제로는 이벤트가 오지 않은 것이었다.
+        Log.i(TAG, "closeGameActivity: activity=${activity?.javaClass?.simpleName ?: "null"}")
+        if (activity == null) return
+        try {
+            val player = activity.javaClass
+                .getMethod("getUnityPlayerConnection").invoke(activity)
+                ?: throw IllegalStateException("getUnityPlayerConnection returned null")
+            player.javaClass.getMethod("unload").invoke(player)
+            Log.i(TAG, "unload 완료 — 프로세스는 남는다")
+        } catch (e: Exception) {
+            Log.w(TAG, "unload 실패 — finish로 떨어진다(프로세스가 같이 죽을 수 있다)", e)
+            activity.finish()
+        }
     }
 
     /// 지금 살아 있는 Unity Activity. 없으면(아직 안 떴거나 이미 끝났으면) null이다.
@@ -198,11 +244,25 @@ class GameHostPlugin(private val activity: Activity) :
 object UnityBridgeRelay {
     private const val TAG = "GameHost"
     private var plugin: GameHostPlugin? = null
-    private var wired = false
 
+    /**
+     * 붙일 때마다 **매번** 콜백을 다시 건다.
+     *
+     * 예전에는 `wired` 플래그로 한 번만 걸었다. 그런데 게임을 내릴 때 부르는
+     * `UnityPlayer.unload()`가 Unity 런타임을 내리면서 `UnityBridge`의 정적 콜백까지
+     * 지운다. 다음 실행에서 플래그가 이미 true라 다시 걸지 않았고, 그때부터 Unity가
+     * 올리는 이벤트가 아무 데도 닿지 않았다.
+     *
+     * 증상이 엉뚱한 곳에서 나왔다(실측 2026-08-27): 두 번째로 게임에서 나갈 때
+     * quit 이벤트가 Kotlin에 오지 않아 `closeGameActivity`가 아예 불리지 않았고,
+     * unload 대신 Unity 자신의 종료가 진행돼 **앱 프로세스가 죽었다.** 첫 번째
+     * 나가기는 멀쩡했으므로 unload 자체를 의심하기 쉬웠다.
+     *
+     * 다시 거는 것은 싸고 멱등하다 — 아낄 이유가 없던 플래그였다.
+     */
     fun attach(p: GameHostPlugin) {
         plugin = p
-        if (wired || !GameHostPlugin.unityPresent()) return
+        if (!GameHostPlugin.unityPresent()) return
         try {
             val bridge = Class.forName("com.livay.runtime.UnityBridge")
             val callbackType = Class.forName("com.livay.runtime.UnityBridge\$EventCallback")
@@ -215,7 +275,6 @@ object UnityBridgeRelay {
                 null
             }
             bridge.getMethod("setEventCallback", callbackType).invoke(null, proxy)
-            wired = true
         } catch (e: Exception) {
             // 여기서 실패하면 이벤트가 영영 오지 않고 화면은 30초 타임아웃으로 끝난다.
             // 게임 자체는 뜰 수 있으므로 던지지 않되, 사유는 남긴다.
