@@ -53,6 +53,26 @@ if (file("$unityExport/unityLibrary/build.gradle").exists()) {
     include(":unityLibrary")
     project(":unityLibrary").projectDir = file("$unityExport/unityLibrary")
     gradle.extra["livayUnityExport"] = unityExport
+
+    // Unity가 export한 build.gradle은 자기 폴더의 gradle.properties를 읽는다고 가정하고
+    // 쓰였다(`unityStreamingAssets`, `unity.androidSdkPath` 등). 그런데 gradle은 **루트
+    // 프로젝트의 gradle.properties만** 읽는다 — 여기 붙이면 그 파일은 아무도 안 본다.
+    // 그래서 `:unityLibrary` 평가 직전에 그 값들을 그 프로젝트에 얹어 준다.
+    //
+    // 값을 여기 적어 두지 않고 **읽어서** 넣는 이유: SDK·NDK 경로가 절대경로라 커밋하면
+    // 다른 개발자의 빌드가 깨지고, Unity가 값을 바꾸면 재export만으로 따라온다.
+    val unityProps = java.util.Properties().apply {
+        val f = file("$unityExport/gradle.properties")
+        if (f.exists()) f.inputStream().use { load(it) }
+    }
+    gradle.beforeProject {
+        if (path == ":unityLibrary") {
+            unityProps.forEach { (k, v) ->
+                val key = k.toString()
+                if (key.startsWith("unity") && !extra.has(key)) extra[key] = v
+            }
+        }
+    }
 } else {
     logger.lifecycle("[livay] unityLibrary 없음 — 게임 실행 모듈 없이 빌드합니다 ($unityExport)")
 }
