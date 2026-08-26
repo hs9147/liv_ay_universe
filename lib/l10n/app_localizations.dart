@@ -169,6 +169,7 @@ class AppLocalizations {
   String get vnLivesInMainApp => _t('vnLivesInMainApp');
   String get vnOpenMainApp => _t('vnOpenMainApp');
   String get vnOpenFailed => _t('vnOpenFailed');
+  String get vnPlay => _t('vnPlay');
   String get noGames => _t('noGames');
   // Unity 임베드가 이 빌드에 없을 때. 예전의 unityLater('임베드 이후에 됩니다')는
   // 더 이상 사실이 아니다 — 임베드는 됐고, 없는 것은 이 빌드의 unityLibrary다.
@@ -320,6 +321,7 @@ const Map<String, Map<String, String>> _l = {
     'vnLivesInMainApp': '비주얼 노벨은 Liv-ay 본 앱에서 읽습니다.',
     'vnOpenMainApp': '본 앱 열기',
     'vnOpenFailed': '링크를 열지 못했습니다.',
+    'vnPlay': '플레이',
     'noGames': '아직 공개된 게임이 없습니다.',
     'gameHostMissing': '이 빌드에는 게임 실행 모듈이 없습니다.',
     'gameOpening': '게임을 여는 중입니다…',
@@ -464,6 +466,7 @@ const Map<String, Map<String, String>> _l = {
     'vnLivesInMainApp': 'Visual novels are read in the main Liv-ay app.',
     'vnOpenMainApp': 'Open the app',
     'vnOpenFailed': "Couldn't open the link.",
+    'vnPlay': 'Play',
     'noGames': 'No games have been published yet.',
     'gameHostMissing': 'This build has no game runtime.',
     'gameOpening': 'Opening the game…',
@@ -608,6 +611,7 @@ const Map<String, Map<String, String>> _l = {
     'vnLivesInMainApp': 'ビジュアルノベルは Liv-ay 本体アプリで読みます。',
     'vnOpenMainApp': '本体アプリを開く',
     'vnOpenFailed': 'リンクを開けませんでした。',
+    'vnPlay': 'プレイ',
     'noGames': '公開されたゲームはまだありません。',
     'gameHostMissing': 'このビルドにはゲーム実行モジュールがありません。',
     'gameOpening': 'ゲームを開いています…',
@@ -752,6 +756,7 @@ const Map<String, Map<String, String>> _l = {
     'vnLivesInMainApp': '视觉小说在 Liv-ay 主应用中阅读。',
     'vnOpenMainApp': '打开主应用',
     'vnOpenFailed': '无法打开链接。',
+    'vnPlay': '开始',
     'noGames': '还没有公开的游戏。',
     'gameHostMissing': '此版本不包含游戏运行模块。',
     'gameOpening': '正在打开游戏…',

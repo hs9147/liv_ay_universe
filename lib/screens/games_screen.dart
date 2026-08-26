@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/api_client.dart';
 import '../services/auth.dart';
 import '../services/game_host.dart';
+import '../services/community.dart';
 import '../services/public_games.dart';
+import '../services/vn_link.dart';
 import 'author_screen.dart';
+import 'community_work_tile.dart';
 import 'game_rules_screen.dart';
 import 'sign_in_screen.dart';
 
@@ -158,45 +160,81 @@ class _WorldTab extends StatelessWidget {
       );
 }
 
-/// VN — **본 앱으로 보낸다.**
+/// VN — 목록은 여기, **재생은 frontend 앱**.
 ///
-/// 여기에 다시 만들지 않는 이유: VN 재생은 frontend의 gameplay_screen이 이미 하고
-/// 있고, 같은 것을 두 앱이 각각 구현하면 둘이 어긋난다(결정 32). 링크 하나면
-/// 어긋날 것이 없다.
-class _VnTab extends StatefulWidget {
+/// 여기에 런타임을 두지 않는 이유와 링크 형식은 [openVn]에 있다. 이 화면이 하는
+/// 일은 무엇이 있는지 보이고 넘기는 것뿐이다.
+///
+/// 목록은 커뮤니티 탭이 쓰는 것과 **같은 provider**다(`browseWorksProvider` —
+/// `contents_public`의 공개 작품). 같은 목록을 두 번 만들면 정렬과 판정이 조용히
+/// 갈린다(결정 32). 두 탭에 같은 작품이 뜨는 것은 중복이 아니라 문맥이 다른 것이다 —
+/// 보드게임도 여기 목록과 작가 페이지 양쪽에 있다.
+class _VnTab extends ConsumerWidget {
   const _VnTab();
 
   @override
-  State<_VnTab> createState() => _VnTabState();
-}
-
-class _VnTabState extends State<_VnTab> {
-  /// Liv-ay 본 앱. Firebase Hosting의 `liv-ay` 사이트다.
-  static final _mainApp = Uri.parse('https://liv-ay.web.app');
-
-  Future<void> _open() async {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    // 밖으로 내보낸다 — 웹뷰로 품으면 로그인 상태가 갈라진다.
-    final ok = await launchUrl(_mainApp, mode: LaunchMode.externalApplication);
-    if (!ok && mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.vnOpenFailed)));
-    }
-  }
+    final theme = Theme.of(context);
+    final works = ref.watch(browseWorksProvider);
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return _Notice(
-      icon: Icons.auto_stories_outlined,
-      text: l10n.vnLivesInMainApp,
-      action: FilledButton.icon(
-        onPressed: _open,
-        icon: const Icon(Icons.open_in_new),
-        label: Text(l10n.vnOpenMainApp),
+    return works.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (e, _) => _Notice(
+        icon: Icons.cloud_off_outlined,
+        text: l10n.listLoadFailed,
+        action: TextButton(
+          onPressed: () => ref.invalidate(browseWorksProvider),
+          child: Text(l10n.retry),
+        ),
       ),
+      data: (list) {
+        if (list.isEmpty) {
+          return _Notice(
+            icon: Icons.auto_stories_outlined,
+            text: l10n.noPublicWorksYet,
+          );
+        }
+        return RefreshIndicator(
+          onRefresh: () async => ref.invalidate(browseWorksProvider),
+          child: ListView.separated(
+            itemCount: list.length + 1,
+            separatorBuilder: (_, __) => const Divider(height: 1),
+            itemBuilder: (context, i) {
+              // 마지막 줄은 **어디로 가는지 미리 말하는 자리**다. 누르고 나서
+              // 다른 앱이 뜨면 잘못 눌렀다고 읽힌다.
+              if (i == list.length) {
+                return Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(
+                    l10n.vnLivesInMainApp,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                );
+              }
+              final work = list[i];
+              return CommunityWorkTile(
+                work: work,
+                trailing: FilledButton(
+                  onPressed: () => _play(context, work.contentId),
+                  child: Text(l10n.vnPlay),
+                ),
+              );
+            },
+          ),
+        );
+      },
     );
   }
+}
+
+/// 앱이 없어 못 열린 것은 고장이 아니다 — 사유를 한 줄로 말하고 끝낸다.
+Future<void> _play(BuildContext context, String contentId) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  if (await openVn(contentId)) return;
+  messenger.showSnackBar(SnackBar(content: Text(l10n.vnOpenFailed)));
 }
 
 /// 세 상태를 각각 다르게 말한다. 안 매긴 게임을 0점으로 그리면 새 게임이 최악점으로

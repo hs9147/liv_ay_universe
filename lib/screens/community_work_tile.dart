@@ -10,9 +10,14 @@ import 'work_screen.dart';
 /// 두 자리에서 각자 만들면 표시 문구·정렬이 조용히 갈린다. 원래 `AuthorScreen`
 /// 안에만 있던 것을 여기로 뽑았다 — 커뮤니티 탭 랜딩이 같은 것을 그려야 하기 때문이다.
 class CommunityWorkTile extends StatelessWidget {
-  const CommunityWorkTile({super.key, required this.work});
+  const CommunityWorkTile({super.key, required this.work, this.trailing});
 
   final CommunityWork work;
+
+  /// 줄 오른쪽에 붙일 것. Games▸VN 탭이 여기에 플레이 버튼을 단다 — 커뮤니티
+  /// 목록은 읽는 자리라 비워 둔다. 줄을 누르는 것은 **양쪽 다** 작품 페이지로
+  /// 간다: 무엇인지 보고 나서 시작하는 순서를 지운 적이 없다.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +40,7 @@ class CommunityWorkTile extends StatelessWidget {
             ContentNotice(provenance: work.aiProvenance, dense: true),
           ],
         ),
+        trailing: trailing,
         onTap: () => Navigator.of(context).push(MaterialPageRoute(
           builder: (_) => WorkScreen(contentId: work.contentId),
         )),

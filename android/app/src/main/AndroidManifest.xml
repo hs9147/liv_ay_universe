@@ -60,5 +60,14 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
+        <!-- VN을 여는 딥링크(`livay://play/<contentId>`)를 이 앱이 **볼 수 있어야**
+             한다. Android 11부터 패키지 가시성이 기본으로 막혀서, 이 선언이 없으면
+             frontend 앱이 깔려 있어도 스킴이 해석되지 않고 곧바로 웹 폴백으로
+             떨어진다 — 깔린 사람에게도 브라우저를 한 번 거치게 된다.
+             계약은 frontend의 deep_link_service.dart가 갖는다. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="livay"/>
+        </intent>
     </queries>
 </manifest>

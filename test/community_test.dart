@@ -174,11 +174,23 @@ void main() {
 
   testWidgets('작가 uid가 없으면 이름을 눌러도 아무 일도 없다', (tester) async {
     await tester.pumpWidget(_workScreen(const WorkPage(
-      work: CommunityWork(contentId: 'c1', title: '달빛 아래'),
+      work: CommunityWork(
+          contentId: 'c1', title: '달빛 아래', authorNickname: '이름만 있는 작가'),
     )));
     await tester.pumpAndSettle();
 
-    expect(find.byType(InkWell), findsNothing);
+    // 전에는 화면 전체에 InkWell이 없는지로 봤다. 그건 이 화면에 누를 것이
+    // 하나도 없던 시절의 대리 지표였고, 플레이 버튼이 생기면서 깨졌다 —
+    // 버튼도 InkWell을 쓴다. **묻고 싶은 것은 이름이 링크가 아니라는 것**이므로
+    // 이름을 직접 누르고 아무 데도 가지 않는 것을 본다.
+    // 바이라인은 이름·평가를 ' · '로 이어 한 줄로 그린다.
+    await tester.tap(find.textContaining('이름만 있는 작가'));
+    await tester.pumpAndSettle();
+
+    // 앱바와 본문 둘 다 제목을 그리므로 개수는 묻지 않는다 — 묻는 것은
+    // "여기 그대로 있는가"와 "작가 페이지로 가지 않았는가"다.
+    expect(find.text('달빛 아래'), findsWidgets);              // 그대로 작품 페이지
+    expect(find.text('공개된 작품이 없습니다.'), findsNothing); // AuthorScreen 아님
   });
 
   testWidgets('작가가 안 적은 항목은 제목만 남기지 않는다', (tester) async {

@@ -4,15 +4,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/app_localizations.dart';
 import '../services/comments.dart';
 import '../services/community.dart';
+import '../services/vn_link.dart';
 import 'content_notice.dart';
 import 'author_screen.dart';
 import 'comment_section.dart';
 
 /// 작품 페이지 — 읽는 사람이 보는 면 (결정 21).
 ///
-/// **읽기 시작하는 자리가 아니다.** VN 본편은 frontend 앱이 열고, universe는 열람
-/// 표면만 갖는다. 여기에 "읽기" 버튼을 두면 이 앱에 없는 런타임을 약속하게 된다 —
-/// games 목록이 실행 대신 한 줄로 상태를 말하는 것과 같은 판단이다.
+/// **읽기 시작하는 자리가 됐다 (2026-08-27 정정).** 전에는 여기에 버튼을 두지
+/// 않았고, 이유는 "이 앱에 없는 런타임을 약속하게 된다"였다. 그 전제가 딥링크로
+/// 사라진다 — 버튼이 약속하는 것은 이 앱의 런타임이 아니라 **그것을 가진 앱으로
+/// 넘겨준다는 것**이고, 넘겨줄 길은 frontend와 백엔드에 이미 깔려 있었다
+/// (`livay://play/<contentId>`, `<app-api>/play/<contentId>`). [openVn] 참조.
+///
+/// VN 본편은 여전히 frontend 앱이 연다. universe가 갖는 것은 열람 표면과 **길**뿐이다.
 ///
 /// 작가 이름을 누르면 작가 페이지로 간다. 예전에는 이 길을 일부러 안 뒀다 — 여기 오는
 /// 길 자체가 작가 페이지뿐이라 뒤로 가면 그만이었다. 커뮤니티 탭 랜딩(작품 목록)이
@@ -78,6 +83,21 @@ class _Body extends StatelessWidget {
         const SizedBox(height: 4),
         _Byline(work: work),
         ContentNotice(provenance: work.aiProvenance),
+        const SizedBox(height: 16),
+        // 시놉시스보다 위에 둔다. 읽고 나서 시작하는 사람과 바로 시작하는 사람이
+        // 둘 다 있고, 뒤에 두면 후자가 스크롤을 해야 한다.
+        FilledButton.icon(
+          onPressed: () => _play(context, work.contentId),
+          icon: const Icon(Icons.play_arrow),
+          label: Text(l10n.vnPlay),
+        ),
+        const SizedBox(height: 4),
+        // 다른 앱이 뜬다는 것을 누르기 전에 말한다.
+        Text(
+          l10n.vnLivesInMainApp,
+          style: theme.textTheme.bodySmall,
+          textAlign: TextAlign.center,
+        ),
         if (work.synopsis.isNotEmpty) ...[
           const SizedBox(height: 16),
           Text(work.synopsis, style: theme.textTheme.bodyMedium),
@@ -103,6 +123,14 @@ class _Body extends StatelessWidget {
       ],
     );
   }
+}
+
+/// 앱이 없어 못 열린 것은 고장이 아니다 — 사유를 한 줄로 말하고 끝낸다.
+Future<void> _play(BuildContext context, String contentId) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  if (await openVn(contentId)) return;
+  messenger.showSnackBar(SnackBar(content: Text(l10n.vnOpenFailed)));
 }
 
 /// 작가 이름 · 2차 창작 여부(결정 22) · 평가 — 누르면 작가 페이지로. 목록과 같은

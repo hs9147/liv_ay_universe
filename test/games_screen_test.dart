@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liv_ay_universe/screens/games_screen.dart';
+import 'package:liv_ay_universe/services/community.dart';
 import 'package:liv_ay_universe/services/game_host.dart';
 import 'package:liv_ay_universe/services/public_games.dart';
+import 'package:liv_ay_universe/services/vn_link.dart';
 
 import 'support/app.dart';
 
@@ -11,11 +13,16 @@ import 'support/app.dart';
 /// 없고가 여기서 갈린다. 기본값이 false인 이유는 검사 환경에 Unity가 없기 때문이고,
 /// 화면의 기본값이 false인 이유와 같다.
 Widget _screen(List<PublicGame> games,
-        {bool embedded = false, Locale locale = const Locale('ko')}) =>
+        {bool embedded = false,
+        Locale locale = const Locale('ko'),
+        List<CommunityWork> vn = const []}) =>
     ProviderScope(
       overrides: [
         publicGamesProvider.overrideWith((ref) async => games),
         gameHostAvailableProvider.overrideWith((ref) async => embedded),
+        // VN 탭은 커뮤니티와 **같은 provider**를 읽는다 — 목록 구현이 둘이 되지
+        // 않게 한 결과가 검사에도 그대로 나온다.
+        browseWorksProvider.overrideWith((ref) async => vn),
       ],
       child: testApp(Scaffold(body: GamesScreen()), locale: locale),
     );
@@ -327,15 +334,81 @@ void main() {
     expect(find.text('아직 공개된 게임이 없습니다.'), findsNothing);
   });
 
-  testWidgets('VN 탭은 본 앱으로 보낸다 — 여기서 다시 만들지 않는다', (tester) async {
+  testWidgets('VN 탭이 공개된 작품을 보이고, 어디로 가는지 미리 말한다', (tester) async {
+    await tester.pumpWidget(_screen(const [],
+        vn: [CommunityWork(contentId: 'c1', title: '달빛 아래')]));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('비주얼 노벨'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('달빛 아래'), findsOneWidget);
+    expect(find.text('플레이'), findsOneWidget);
+    // 누르기 전에 다른 앱이 뜬다는 것을 말한다.
+    expect(find.text('비주얼 노벨은 Liv-ay 본 앱에서 읽습니다.'), findsOneWidget);
+  });
+
+  testWidgets('공개된 VN이 없으면 그렇다고 말한다', (tester) async {
     await tester.pumpWidget(_screen(const []));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('비주얼 노벨'));
     await tester.pumpAndSettle();
 
-    expect(find.text('비주얼 노벨은 Liv-ay 본 앱에서 읽습니다.'), findsOneWidget);
-    expect(find.text('본 앱 열기'), findsOneWidget);
+    expect(find.text('아직 공개된 작품이 없습니다.'), findsOneWidget);
+  });
+
+  testWidgets('플레이는 frontend가 정한 딥링크로 나간다', (tester) async {
+    // 형식이 바뀌면 frontend가 못 받는다. 무엇을 열려고 했는지 검사가 본다.
+    final opened = <Uri>[];
+    vnLauncher = (uri) async {
+      opened.add(uri);
+      return true;
+    };
+    addTearDown(() => vnLauncher =
+        (uri) async => throw UnimplementedError('검사에서 실제로 열지 않는다'));
+
+    await tester.pumpWidget(_screen(const [],
+        vn: [CommunityWork(contentId: 'c1', title: '달빛 아래')]));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('비주얼 노벨'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('플레이'));
+    await tester.pumpAndSettle();
+
+    expect(opened.single.toString(), 'livay://play/c1');
+  });
+
+  testWidgets('앱이 없으면 웹 폴백으로 넘어간다 — 실패로 끝내지 않는다', (tester) async {
+    // 스킴이 실패하는 것은 앱 미설치이고, 그건 정상 상태다.
+    final opened = <Uri>[];
+    vnLauncher = (uri) async {
+      opened.add(uri);
+      return uri.scheme == 'https';
+    };
+    addTearDown(() => vnLauncher =
+        (uri) async => throw UnimplementedError('검사에서 실제로 열지 않는다'));
+
+    // LIVAY_APP_API_URL이 주입되지 않은 검사 빌드에서는 폴백 주소가 없다 —
+    // 그때는 스킴 한 번으로 끝나고 사유를 말한다.
+    await tester.pumpWidget(_screen(const [],
+        vn: [CommunityWork(contentId: 'c1', title: '달빛 아래')]));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('비주얼 노벨'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('플레이'));
+    await tester.pumpAndSettle();
+
+    expect(opened.first.scheme, 'livay');
+    if (appApiBaseUrl.isEmpty) {
+      expect(opened.length, 1);
+      expect(find.text('링크를 열지 못했습니다.'), findsOneWidget);
+    } else {
+      expect(opened.last.scheme, 'https');
+      expect(opened.last.path, endsWith('/play/c1'));
+    }
   });
 
   testWidgets('탭 이름도 앱 언어를 따른다', (tester) async {
