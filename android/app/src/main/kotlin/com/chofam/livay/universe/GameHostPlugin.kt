@@ -40,6 +40,7 @@ class GameHostPlugin(private val activity: Activity) :
         private const val UNITY_ACTIVITY = "com.unity3d.player.UnityPlayerGameActivity"
         private const val UNITY_PLAYER = "com.unity3d.player.UnityPlayer"
         private const val TAG = "GameHost"
+        private val QUIT_EVENT = Regex("\"type\"\\s*:\\s*\"quit\"")
 
         /** unityLibrary가 이 빌드에 들어 있는가. */
         fun unityPresent(): Boolean = unityClass(UNITY_PLAYER) != null
@@ -126,6 +127,13 @@ class GameHostPlugin(private val activity: Activity) :
         }
     }
 
+    /// 게임 화면을 닫는다. 닫기만 하면 된다 — 매니페스트에서 게임 액티비티의
+    /// 런처 필터를 걷어냈으므로 호스트와 같은 태스크에 들어가고, finish하면 그 아래
+    /// 화면으로 자연스럽게 돌아온다.
+    private fun closeGameActivity() {
+        liveUnityActivity()?.finish()
+    }
+
     /// 지금 살아 있는 Unity Activity. 없으면(아직 안 떴거나 이미 끝났으면) null이다.
     private fun liveUnityActivity(): Activity? = try {
         unityClass(UNITY_PLAYER)?.getField("currentActivity")?.get(null) as? Activity
@@ -163,7 +171,18 @@ class GameHostPlugin(private val activity: Activity) :
      * Unity 스레드에서 불린다 — EventSink는 메인 스레드에서만 안전하다.
      */
     fun emit(json: String) {
-        activity.runOnUiThread { events?.success(json) }
+        // **quit이면 Activity를 여기서 닫는다.** Dart도 이 이벤트를 받아 화면을 pop하지만,
+        // 그때 Flutter는 Unity 화면 뒤에 있어 dispose가 곧바로 돌지 않는다 — 실측에서
+        // quit 이벤트가 sink까지 갔는데도 Unity 화면이 그대로 남았다. 화면 정리는 Dart가,
+        // Activity 종료는 네이티브가 한다.
+        //
+        // 여는 쪽(launch)이 네이티브였으니 닫는 쪽도 네이티브인 것이 짝이 맞다. 다만 이
+        // 한 줄이 payload를 들여다보므로, 계약이 Kotlin에도 조금 생긴다 — type 하나까지다.
+        // Unity 스레드에서 불린다 — Activity 조작도 EventSink도 메인 스레드여야 한다.
+        activity.runOnUiThread {
+            if (QUIT_EVENT.containsMatchIn(json)) closeGameActivity()
+            events?.success(json)
+        }
     }
 }
 

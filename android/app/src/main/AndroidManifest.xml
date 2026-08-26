@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <application
         android:label="liv_ay_universe"
         android:name="${applicationName}"
@@ -30,6 +31,24 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- Unity가 export한 매니페스트는 UnityPlayerGameActivity를 **런처 진입점**으로
+             선언한다(MAIN/LAUNCHER). 게임을 따로 띄우는 프로젝트에서는 맞지만 여기서는
+             두 가지가 깨진다:
+
+               1. 홈 화면에 이 앱 아이콘이 **둘** 뜬다.
+               2. 런처 진입점 + singleTask라 게임이 자기 태스크의 루트가 된다. 그러면
+                  게임을 finish해도 그 태스크가 비어 시스템이 우리 앱이 아니라 **홈으로**
+                  간다 — 실측에서 백 키 한 번에 런처가 떴다.
+
+             필터만 걷어낸다. 액티비티 자체는 unityLibrary의 선언을 그대로 쓴다.
+             unityLibrary가 없는 빌드에서는 병합할 대상이 없으므로 이 블록도 조용히
+             사라진다(tools:node="merge"). -->
+        <activity
+            android:name="com.unity3d.player.UnityPlayerGameActivity"
+            tools:node="merge">
+            <intent-filter tools:node="removeAll" />
+        </activity>
+
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and
