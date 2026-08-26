@@ -8,7 +8,7 @@
 |------|------|-------|
 | **books** | 전자책 · 웹툰 · 코믹스 | **실장** (전자책·웹툰) |
 | **reels** | 애니화 · 실사화 | **실장** (목록·재생) |
-| **games** | 게임 (**VN 제외** — VN은 frontend) | 3 |
+| **games** | 보드게임 · 월드 · VN 세 갈래 | **보드게임 실장** (목록·규칙·실행) · VN은 딥링크로 frontend · 월드는 별도 앱 |
 | **community** | 작가 페이지 · 작품 페이지 | 상시 |
 | **shop** | 굿즈 판매 · 경매 | 2 |
 
@@ -43,7 +43,21 @@ flutter pub get                # ② firebase_crashlytics 포함 의존성 해�
 flutterfire configure          # ③ firebase_options.dart 생성 (frontend와 동일 Firebase 프로젝트)
 # 이후 main.dart의 Firebase.initializeApp에 DefaultFirebaseOptions.currentPlatform 지정
 flutter test
-flutter run
+flutter run --dart-define-from-file=.env
+```
+
+### 서버 주소는 `.env`가 준다
+
+`lib/services/public_games.dart`·`vn_link.dart`가 읽는 값은 **컴파일 시점에** 박히는
+`String.fromEnvironment`다. 빼고 빌드하면 앱은 뜨지만 목록이 "불러오지 못했습니다"가
+되고 VN 플레이가 막다른 길이 된다 — 실행 중에 고칠 방법이 없다.
+
+`.env`는 공개 Cloud Run 주소뿐이라 **커밋한다**(frontend `.env`와 같은 관례).
+`run`·`build`·`test` 어디서든 `--dart-define-from-file=.env`를 붙인다:
+
+```bash
+flutter run   --dart-define-from-file=.env
+flutter build apk --debug --dart-define-from-file=.env
 ```
 
 > **①·③은 이미 끝났다** — `android/`·`ios/`와 `firebase_options.dart`가 저장소에 있다(2026-08 로컬 세션).

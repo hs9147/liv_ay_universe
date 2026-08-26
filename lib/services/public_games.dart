@@ -125,7 +125,7 @@ class PublicGame {
 }
 
 /// universe-api(⑤ `liv-ay-universe-api`) 루트. 배포마다 다르므로 빌드 시 주입한다:
-///   flutter run --dart-define=LIVAY_UNIVERSE_API_URL=https://<host>
+///   flutter run --dart-define-from-file=.env    (저장소 루트의 .env가 준다)
 ///
 /// 열람 계열(게임 목록·패키지·평가, 이후 books/reels/community)이 전부 여기다.
 /// **상점·지갑은 여기가 아니라 app-api를 직접 부른다** — 재화에 네트워크 경계를 넣지

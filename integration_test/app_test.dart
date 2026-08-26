@@ -9,7 +9,8 @@
 //
 // 실행:
 //   flutter test integration_test/app_test.dart -d <device> \
-//     --dart-define=LIVAY_UNIVERSE_API_URL=http://localhost:8000
+//     --dart-define-from-file=.env
+//     (로컬 서버로 돌릴 때만 --dart-define=LIVAY_UNIVERSE_API_URL=http://localhost:8000 으로 덮는다)
 //
 // 게임 목록 검증은 "공개된 게임이 없다"는 현재 서버 상태를 그대로 확인한다 — 게임을
 // 눌러 작가/작품 페이지로 가는 경로는 공개된 게임이 하나도 없어 여기서 확인할 수

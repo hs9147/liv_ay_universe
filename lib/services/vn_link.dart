@@ -22,7 +22,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 /// app-api(①) 루트. **universe-api가 아니다** — 딥링크 리다이렉트 페이지는 VN을
 /// 소유한 app-api가 서빙한다. 빌드 시 주입한다:
-///   flutter run --dart-define=LIVAY_APP_API_URL=https://<app-api 호스트>
+///   flutter run --dart-define-from-file=.env    (저장소 루트의 .env가 준다)
 ///
 /// 비어 있으면 스킴만 시도한다. 앱이 깔린 기기에서는 그래도 열리고, 안 깔린
 /// 기기에서는 실패로 답한다 — 없는 주소로 브라우저를 띄우는 것보다 낫다.
