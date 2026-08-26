@@ -78,4 +78,21 @@ void main() {
       expect(theirs, ko, reason: '$code에 없는 키: ${ko.difference(theirs)}');
     }
   });
+
+  test('게임 화면은 UI 언어를 따른다 — 한국어가 박혀 있지 않다', () {
+    // 실측에서 앱은 영어인데 게임 화면만 한국어였다: 앱바는 `틱택토`, 본문은
+    // `Tic-tac-toe`, 실패는 `게임을 열지 못했습니다.`. 문구를 만든 자리(서비스·
+    // 네이티브)가 언어를 정하고 있었기 때문이다.
+    const keys = ['gameOpening', 'gameRunning', 'gameOpenFailed', 'gameHostMissing'];
+    for (final code in AppLocalizations.supportedLocales.map((l) => l.languageCode)) {
+      for (final key in keys) {
+        final text = AppLocalizations.table[code]![key];
+        expect(text, isNotNull, reason: '$code에 $key가 없다');
+        if (code != 'ko') {
+          expect(RegExp('[가-힣]').hasMatch(text!), isFalse,
+              reason: '$code의 $key가 한국어다: $text');
+        }
+      }
+    }
+  });
 }

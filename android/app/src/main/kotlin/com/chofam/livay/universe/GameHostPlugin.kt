@@ -73,7 +73,9 @@ class GameHostPlugin(private val activity: Activity) :
     private fun launch(call: MethodCall, result: MethodChannel.Result) {
         val unityActivity = unityClass(UNITY_ACTIVITY)
         if (unityActivity == null) {
-            result.error("no_unity", "이 빌드에는 게임 실행 모듈이 없습니다.", null)
+            // 사람이 읽을 문장은 Dart가 만든다 — 여기서 한국어를 넣으면 앱이
+            // 영어인데 한국어가 뜬다. code로 말하고, message는 디버깅용이다.
+            result.error("no_unity", "unityLibrary is not in this build", null)
             return
         }
 
@@ -107,7 +109,7 @@ class GameHostPlugin(private val activity: Activity) :
             if (alive != null) sendToUnity("LaunchGame", payload)
             result.success(null)
         } catch (e: Exception) {
-            result.error("launch_failed", e.message ?: "게임을 띄우지 못했습니다.", null)
+            result.error("launch_failed", e.message ?: "startActivity failed", null)
         }
     }
 

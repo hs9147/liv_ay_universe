@@ -166,6 +166,9 @@ class AppLocalizations {
   // Unity 임베드가 이 빌드에 없을 때. 예전의 unityLater('임베드 이후에 됩니다')는
   // 더 이상 사실이 아니다 — 임베드는 됐고, 없는 것은 이 빌드의 unityLibrary다.
   String get gameHostMissing => _t('gameHostMissing');
+  String get gameOpening => _t('gameOpening');
+  String get gameRunning => _t('gameRunning');
+  String get gameOpenFailed => _t('gameOpenFailed');
   String get play => _t('play');
   String get rate => _t('rate');
   String ratingNone(Object v) => _f('ratingNone', {'v': v});
@@ -304,6 +307,9 @@ const Map<String, Map<String, String>> _l = {
     // games
     'noGames': '아직 공개된 게임이 없습니다.',
     'gameHostMissing': '이 빌드에는 게임 실행 모듈이 없습니다.',
+    'gameOpening': '게임을 여는 중입니다…',
+    'gameRunning': '게임이 실행 중입니다.',
+    'gameOpenFailed': '게임을 열지 못했습니다.',
     'play': '실행',
     'rate': '평가',
     'ratingNone': 'v{v} · 평가 없음',
@@ -437,6 +443,9 @@ const Map<String, Map<String, String>> _l = {
     // games
     'noGames': 'No games have been published yet.',
     'gameHostMissing': 'This build has no game runtime.',
+    'gameOpening': 'Opening the game…',
+    'gameRunning': 'The game is running.',
+    'gameOpenFailed': "Couldn't open the game.",
     'play': 'Play',
     'rate': 'Rate',
     'ratingNone': 'v{v} · no ratings',
@@ -570,6 +579,9 @@ const Map<String, Map<String, String>> _l = {
     // games
     'noGames': '公開されたゲームはまだありません。',
     'gameHostMissing': 'このビルドにはゲーム実行モジュールがありません。',
+    'gameOpening': 'ゲームを開いています…',
+    'gameRunning': 'ゲームが実行中です。',
+    'gameOpenFailed': 'ゲームを開けませんでした。',
     'play': 'プレイ',
     'rate': '評価',
     'ratingNone': 'v{v}・評価なし',
@@ -703,6 +715,9 @@ const Map<String, Map<String, String>> _l = {
     // games
     'noGames': '还没有公开的游戏。',
     'gameHostMissing': '此版本不包含游戏运行模块。',
+    'gameOpening': '正在打开游戏…',
+    'gameRunning': '游戏正在运行。',
+    'gameOpenFailed': '无法打开游戏。',
     'play': '运行',
     'rate': '评价',
     'ratingNone': 'v{v} · 暂无评价',

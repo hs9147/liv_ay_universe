@@ -65,12 +65,32 @@ class GameHostEvent {
 /// 산출물(Android `unityLibrary`, iOS `UnityFramework.framework`)을 필요로 하고,
 /// 그게 없는 빌드도 정상적으로 존재한다 — 그런 빌드에서 게임을 누르면 "왜 안 되는지"가
 /// 나와야지, 30초 기다렸다 타임아웃이 나면 안 된다.
+/// 무엇 때문에 못 띄웠는가. **문구가 아니라 종류를 든다** — 문구를 들면 그것을
+/// 만든 자리(서비스·네이티브)가 언어를 정하게 되고, 앱이 영어인데 한국어 문장이
+/// 뜬다. 실측에서 그랬다.
+enum GameHostFailure {
+  /// unityLibrary가 없는 빌드. 게임을 뺀 배포본에서는 정상적인 상태다.
+  hostMissing,
+
+  /// 서버 주소가 비어 있다(--dart-define 누락). 개발 빌드의 실수이지, 사용자가
+  /// 고칠 수 있는 것이 아니다 — 화면에는 hostMissing과 같은 말을 보인다.
+  noServerUrl,
+
+  /// 네이티브가 실행에 실패했다. 사유가 있으면 [GameHostUnavailable.detail]에 온다.
+  launchFailed,
+}
+
 class GameHostUnavailable implements Exception {
-  const GameHostUnavailable(this.reason);
-  final String reason;
+  const GameHostUnavailable(this.failure, {this.detail});
+
+  final GameHostFailure failure;
+
+  /// 기계가 만든 사유(네이티브 예외 메시지 등). 사람이 읽을 문장은 화면이 만든다 —
+  /// 이건 디버깅용이고, 있으면 화면이 부제로 덧붙인다.
+  final String? detail;
 
   @override
-  String toString() => 'GameHostUnavailable: $reason';
+  String toString() => 'GameHostUnavailable: $failure${detail == null ? '' : ' ($detail)'}';
 }
 
 class GameHost {
@@ -116,7 +136,8 @@ class GameHost {
     if (universeApiBaseUrl.isEmpty) {
       // --dart-define을 빼고 빌드하면 목록은 빈 화면으로 끝나지만 게임은 그대로
       // Unity까지 내려가 "BaseUrl is not set"으로 죽는다. 여기서 끊는 편이 짧다.
-      throw const GameHostUnavailable('LIVAY_UNIVERSE_API_URL이 비어 있습니다.');
+      throw const GameHostUnavailable(GameHostFailure.noServerUrl,
+          detail: 'LIVAY_UNIVERSE_API_URL is empty');
     }
 
     final user = FirebaseAuth.instance.currentUser;
@@ -131,9 +152,12 @@ class GameHost {
         'viewer': '',
       });
     } on MissingPluginException {
-      throw const GameHostUnavailable('이 빌드에는 게임 실행 모듈이 없습니다.');
+      throw const GameHostUnavailable(GameHostFailure.hostMissing);
     } on PlatformException catch (e) {
-      throw GameHostUnavailable(e.message ?? '게임을 띄우지 못했습니다.');
+      throw GameHostUnavailable(
+        e.code == 'no_unity' ? GameHostFailure.hostMissing : GameHostFailure.launchFailed,
+        detail: e.message,
+      );
     }
   }
 
