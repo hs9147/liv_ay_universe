@@ -288,4 +288,63 @@ void main() {
     expect(find.text('workspace label'), findsNothing);
   });
 
+
+  // ---------------------------------------------------------------
+  // Games 탭의 세 갈래 — 보드게임 · 월드 · VN
+  //
+  // 한 목록으로 섞지 않는다(Books가 전자책과 웹툰을 가른 것과 같은 이유).
+  // 노는 방식이 셋 다 다르고, 사는 곳도 다르다.
+  // ---------------------------------------------------------------
+
+  testWidgets('세 갈래가 탭으로 선다', (tester) async {
+    await tester.pumpWidget(_screen(const []));
+    await tester.pumpAndSettle();
+
+    expect(find.text('보드게임'), findsOneWidget);
+    expect(find.text('월드'), findsOneWidget);
+    expect(find.text('비주얼 노벨'), findsOneWidget);
+  });
+
+  testWidgets('첫 화면은 보드게임이다 — 지금 실제로 놀 수 있는 것', (tester) async {
+    await tester.pumpWidget(_screen(const [
+      PublicGame(gameId: 'bg_1', name: '틱택토', names: {'ko': '틱택토'}, version: 1),
+    ]));
+    await tester.pumpAndSettle();
+
+    // 목록이 탭을 누르지 않아도 보인다.
+    expect(find.text('틱택토'), findsOneWidget);
+  });
+
+  testWidgets('월드 탭은 빈 목록이 아니라 아직 못 본다고 말한다', (tester) async {
+    // 빈 목록으로 그리면 "월드가 하나도 없다"로 읽힌다. 사실은 물어볼 곳이 아직 없다.
+    await tester.pumpWidget(_screen(const []));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('월드'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('월드는 아직 둘러볼 수 없습니다.'), findsOneWidget);
+    expect(find.text('아직 공개된 게임이 없습니다.'), findsNothing);
+  });
+
+  testWidgets('VN 탭은 본 앱으로 보낸다 — 여기서 다시 만들지 않는다', (tester) async {
+    await tester.pumpWidget(_screen(const []));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('비주얼 노벨'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('비주얼 노벨은 Liv-ay 본 앱에서 읽습니다.'), findsOneWidget);
+    expect(find.text('본 앱 열기'), findsOneWidget);
+  });
+
+  testWidgets('탭 이름도 앱 언어를 따른다', (tester) async {
+    await tester.pumpWidget(_screen(const [], locale: const Locale('en')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Board games'), findsOneWidget);
+    expect(find.text('Worlds'), findsOneWidget);
+    expect(find.text('Visual novels'), findsOneWidget);
+  });
+
 }

@@ -161,7 +161,14 @@ class AppLocalizations {
   String get appliesToAllWorks => _t('appliesToAllWorks');
   String get commentSettingsNote => _t('commentSettingsNote');
 
-  // games
+  // games — 보드게임 · 월드 · VN 세 갈래
+  String get tabBoardgames => _t('tabBoardgames');
+  String get tabWorld => _t('tabWorld');
+  String get tabVn => _t('tabVn');
+  String get worldNotBrowsable => _t('worldNotBrowsable');
+  String get vnLivesInMainApp => _t('vnLivesInMainApp');
+  String get vnOpenMainApp => _t('vnOpenMainApp');
+  String get vnOpenFailed => _t('vnOpenFailed');
   String get noGames => _t('noGames');
   // Unity 임베드가 이 빌드에 없을 때. 예전의 unityLater('임베드 이후에 됩니다')는
   // 더 이상 사실이 아니다 — 임베드는 됐고, 없는 것은 이 빌드의 unityLibrary다.
@@ -306,6 +313,13 @@ const Map<String, Map<String, String>> _l = {
     'commentSettingsNote': '끄면 이미 달린 덧글은 보이지 않게 될 뿐 지워지지 않습니다. 다시 켜면 그대로 돌아옵니다.\n덧글은 쓴 사람과 내가 지울 수 있습니다.',
 
     // games
+    'tabBoardgames': '보드게임',
+    'tabWorld': '월드',
+    'tabVn': '비주얼 노벨',
+    'worldNotBrowsable': '월드는 아직 둘러볼 수 없습니다.',
+    'vnLivesInMainApp': '비주얼 노벨은 Liv-ay 본 앱에서 읽습니다.',
+    'vnOpenMainApp': '본 앱 열기',
+    'vnOpenFailed': '링크를 열지 못했습니다.',
     'noGames': '아직 공개된 게임이 없습니다.',
     'gameHostMissing': '이 빌드에는 게임 실행 모듈이 없습니다.',
     'gameOpening': '게임을 여는 중입니다…',
@@ -443,6 +457,13 @@ const Map<String, Map<String, String>> _l = {
     'commentSettingsNote': 'Turning this off hides existing comments rather than deleting them; turning it back on restores them.\nComments can be deleted by their author or by you.',
 
     // games
+    'tabBoardgames': 'Board games',
+    'tabWorld': 'Worlds',
+    'tabVn': 'Visual novels',
+    'worldNotBrowsable': "Worlds aren't browsable yet.",
+    'vnLivesInMainApp': 'Visual novels are read in the main Liv-ay app.',
+    'vnOpenMainApp': 'Open the app',
+    'vnOpenFailed': "Couldn't open the link.",
     'noGames': 'No games have been published yet.',
     'gameHostMissing': 'This build has no game runtime.',
     'gameOpening': 'Opening the game…',
@@ -580,6 +601,13 @@ const Map<String, Map<String, String>> _l = {
     'commentSettingsNote': 'オフにしても既存のコメントは削除されず、見えなくなるだけです。再びオンにすれば元に戻ります。\nコメントは書いた人とあなたが削除できます。',
 
     // games
+    'tabBoardgames': 'ボードゲーム',
+    'tabWorld': 'ワールド',
+    'tabVn': 'ビジュアルノベル',
+    'worldNotBrowsable': 'ワールドはまだ閲覧できません。',
+    'vnLivesInMainApp': 'ビジュアルノベルは Liv-ay 本体アプリで読みます。',
+    'vnOpenMainApp': '本体アプリを開く',
+    'vnOpenFailed': 'リンクを開けませんでした。',
     'noGames': '公開されたゲームはまだありません。',
     'gameHostMissing': 'このビルドにはゲーム実行モジュールがありません。',
     'gameOpening': 'ゲームを開いています…',
@@ -717,6 +745,13 @@ const Map<String, Map<String, String>> _l = {
     'commentSettingsNote': '关闭后已有评论只是隐藏，不会被删除；再次开启即可恢复。\n评论可由撰写者或你删除。',
 
     // games
+    'tabBoardgames': '桌游',
+    'tabWorld': '世界',
+    'tabVn': '视觉小说',
+    'worldNotBrowsable': '世界暂时还无法浏览。',
+    'vnLivesInMainApp': '视觉小说在 Liv-ay 主应用中阅读。',
+    'vnOpenMainApp': '打开主应用',
+    'vnOpenFailed': '无法打开链接。',
     'noGames': '还没有公开的游戏。',
     'gameHostMissing': '此版本不包含游戏运行模块。',
     'gameOpening': '正在打开游戏…',

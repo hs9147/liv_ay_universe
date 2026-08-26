@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/api_client.dart';
@@ -10,14 +11,53 @@ import 'author_screen.dart';
 import 'game_rules_screen.dart';
 import 'sign_in_screen.dart';
 
-/// 게임 (VN 제외 — VN은 frontend 앱). Studio에서 작가가 공개로 전환한 보드게임이
-/// 여기 뜬다. 작업은 비공개가 기본이고, 발행만으로는 오지 않는다.
+/// Games 탭 — **보드게임 · 월드 · VN 셋이 나란히 선다.**
+///
+/// 한 목록으로 섞지 않는다(Books가 전자책과 웹툰을 가른 것과 같은 이유). 노는
+/// 방식이 셋 다 다르다: 보드게임은 판을 두고, 월드는 들어가 있고, VN은 읽는다.
+/// 섞으면 무엇을 여는지 눌러 봐야 알게 된다.
+///
+/// 셋이 사는 곳도 다르다:
+/// - **보드게임** — 여기서 목록을 받고 Unity 임베드가 실행한다(결정 26).
+/// - **월드** — liv_ay_world의 샌드박스 런타임. 아직 열람용 목록 API가 없다
+///   (world-api는 등록·입장·하역 같은 운영 라우트뿐이다). 그래서 지금은 사유만 적는다.
+/// - **VN** — Liv-ay 본 앱(frontend)이 읽는다. 여기로 옮겨 오지 않고 **링크로 보낸다** —
+///   같은 것을 두 앱이 각각 구현하면 둘이 어긋난다(결정 32).
+class GamesScreen extends StatelessWidget {
+  const GamesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return DefaultTabController(
+      length: 3,
+      child: SafeArea(
+        child: Column(
+          children: [
+            TabBar(tabs: [
+              Tab(text: l10n.tabBoardgames),
+              Tab(text: l10n.tabWorld),
+              Tab(text: l10n.tabVn),
+            ]),
+            const Expanded(
+              child: TabBarView(
+                children: [_BoardgameList(), _WorldTab(), _VnTab()],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 공개로 전환된 보드게임. 작업은 비공개가 기본이고, 발행만으로는 오지 않는다.
 ///
 /// 실행은 Unity as a Library 네이티브 임베드가 받는다(결정 26) — [GameHost]가 그
 /// 입구다. 임베드가 없는 빌드도 정상적으로 존재하므로, 그때는 실행 버튼을 내리고
 /// 이유를 적는다. 눌러 놓고 30초 뒤에 실패하는 것보다 낫다.
-class GamesScreen extends ConsumerWidget {
-  const GamesScreen({super.key});
+class _BoardgameList extends ConsumerWidget {
+  const _BoardgameList();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -29,8 +69,7 @@ class GamesScreen extends ConsumerWidget {
     // 있는데 잠깐 안 보이는 것보다 나쁘다.
     final embedded = ref.watch(gameHostAvailableProvider).value ?? false;
 
-    return SafeArea(
-      child: games.when(
+    return games.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => _Notice(
           icon: Icons.cloud_off_outlined,
@@ -99,7 +138,62 @@ class GamesScreen extends ConsumerWidget {
               },
             ),
           );
-        },
+      },
+    );
+  }
+}
+
+/// 월드 — liv_ay_world의 샌드박스 런타임.
+///
+/// **빈 목록이 아니라 "아직 못 본다"이다.** world-api에는 등록·입장·하역 같은
+/// 운영 라우트만 있고 열람용 목록이 없다. 빈 목록으로 그리면 "월드가 하나도 없다"로
+/// 읽히는데, 그건 사실이 아니라 우리가 아직 물어볼 곳이 없다는 뜻이다.
+class _WorldTab extends StatelessWidget {
+  const _WorldTab();
+
+  @override
+  Widget build(BuildContext context) => _Notice(
+        icon: Icons.public_outlined,
+        text: AppLocalizations.of(context).worldNotBrowsable,
+      );
+}
+
+/// VN — **본 앱으로 보낸다.**
+///
+/// 여기에 다시 만들지 않는 이유: VN 재생은 frontend의 gameplay_screen이 이미 하고
+/// 있고, 같은 것을 두 앱이 각각 구현하면 둘이 어긋난다(결정 32). 링크 하나면
+/// 어긋날 것이 없다.
+class _VnTab extends StatefulWidget {
+  const _VnTab();
+
+  @override
+  State<_VnTab> createState() => _VnTabState();
+}
+
+class _VnTabState extends State<_VnTab> {
+  /// Liv-ay 본 앱. Firebase Hosting의 `liv-ay` 사이트다.
+  static final _mainApp = Uri.parse('https://liv-ay.web.app');
+
+  Future<void> _open() async {
+    final l10n = AppLocalizations.of(context);
+    // 밖으로 내보낸다 — 웹뷰로 품으면 로그인 상태가 갈라진다.
+    final ok = await launchUrl(_mainApp, mode: LaunchMode.externalApplication);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.vnOpenFailed)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return _Notice(
+      icon: Icons.auto_stories_outlined,
+      text: l10n.vnLivesInMainApp,
+      action: FilledButton.icon(
+        onPressed: _open,
+        icon: const Icon(Icons.open_in_new),
+        label: Text(l10n.vnOpenMainApp),
       ),
     );
   }
