@@ -22,6 +22,7 @@ class GamesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
     final games = ref.watch(publicGamesProvider);
     final theme = Theme.of(context);
     // 아직 답이 오지 않았으면 없는 쪽으로 둔다. 없는데 있다고 그려서 누르게 하는 것이,
@@ -67,7 +68,9 @@ class GamesScreen extends ConsumerWidget {
                 final game = list[i];
                 return ListTile(
                   leading: const Icon(Icons.sports_esports_outlined),
-                  title: Text(game.name),
+                  // 제목은 발행된 정의의 로케일 맵에서 고른다. 앱 언어가 바뀌면
+                  // 목록을 다시 받지 않고 이 줄만 다시 그려진다.
+                  title: Text(game.nameFor(locale)),
                   subtitle: Text(_ratingLine(game, l10n)),
                   // 만든 사람을 눌러 작가 페이지로. community 탭에는 아직 랜딩 목록이
                   // 없어서, 지금 작가 페이지에 닿는 길은 여기뿐이다.
@@ -127,7 +130,7 @@ Future<void> _openRules(BuildContext context, WidgetRef ref, PublicGame game,
   await Navigator.of(context).push(MaterialPageRoute(
     builder: (_) => GameRulesScreen(
       gameId: game.gameId,
-      name: game.name,
+      name: game.nameFor(Localizations.localeOf(context).languageCode),
       embedded: embedded,
     ),
   ));
@@ -155,7 +158,9 @@ Future<void> _rate(BuildContext context, WidgetRef ref, PublicGame game) async {
 
   final scores = await showModalBottomSheet<Map<String, int>>(
     context: context,
-    builder: (_) => _RatingSheet(name: game.name, initial: mine),
+    builder: (_) => _RatingSheet(
+        name: game.nameFor(Localizations.localeOf(context).languageCode),
+        initial: mine),
   );
   if (scores == null || !context.mounted) return;
 

@@ -52,18 +52,40 @@ class Rating {
   }
 }
 
+/// 서버가 준 로케일 맵을 걸러 담는다. 빈 문자열은 버린다 — 있는데 빈 것과
+/// 없는 것을 같게 다뤄야 [PublicGame.nameFor]의 폴백이 한 번에 끝난다.
+Map<String, String> _names(Object? raw) {
+  if (raw is! Map) return const {};
+  final out = <String, String>{};
+  raw.forEach((k, v) {
+    if (k is String && v is String && v.trim().isNotEmpty) out[k] = v;
+  });
+  return out;
+}
+
 class PublicGame {
   const PublicGame({
     required this.gameId,
-    required this.name,
+    required String name,
     required this.version,
+    this.names = const {},
     this.ownerUid = '',
     this.publishedAt,
     this.rating = const Rating(count: 0, minCount: 0),
-  });
+  }) : fallbackName = name;
 
   final String gameId;
-  final String name;
+
+  /// 작가가 Studio 생성 다이얼로그에 친 작업실 라벨. **번역이 없다.**
+  /// 화면에 직접 쓰지 말 것 — [nameFor]의 마지막 폴백일 뿐이다. 이름을
+  /// `fallbackName`으로 둔 이유가 그것이다. `game.name`이 컴파일되지 않아야
+  /// 로케일을 빠뜨린 자리가 화면이 아니라 컴파일러에서 걸린다.
+  final String fallbackName;
+
+  /// 발행된 정의의 `metadata.name` — 계약이 정한 로케일 맵이다.
+  /// 서버가 고르지 않고 맵째 보내므로 언어를 바꿔도 목록을 다시 받지 않는다.
+  final Map<String, String> names;
+
   final int version;
 
   /// 만든 사람. community 작가 페이지로 넘어가는 유일한 진입점이다 — 목록에서
@@ -71,6 +93,19 @@ class PublicGame {
   final String ownerUid;
   final DateTime? publishedAt;
   final Rating rating;
+
+  /// 이 로케일로 보여 줄 제목.
+  ///
+  /// 서버의 `_localized`(boardgame_rulebook_service.py)와 **같은 순서**다:
+  /// 요청 로케일 → ko → 아무거나. 규칙이 두 언어에 사본으로 존재하지만(결정 32),
+  /// 고르는 일이 클라이언트에 있는 것이 설계이므로 피할 수 없다 — 서버가 고르면
+  /// 언어를 바꿀 때마다 목록을 다시 받아야 한다.
+  ///
+  /// 맵이 비는 경우: 계약상 발행된 게임은 `metadata.name`을 반드시 갖지만,
+  /// 서버가 옛 형식을 주는 동안이나 초안 정의가 깨져 있을 때 빌 수 있다.
+  /// 그때는 작업실 라벨로 떨어진다 — 제목이 없는 줄을 그리는 것보다 낫다.
+  String nameFor(String locale) =>
+      names[locale] ?? names['ko'] ?? (names.isNotEmpty ? names.values.first : fallbackName);
 
   factory PublicGame.fromJson(Map<String, dynamic> json) {
     final published = json['published_at'];
@@ -80,6 +115,7 @@ class PublicGame {
       name: (json['name'] as String?)?.trim().isNotEmpty == true
           ? json['name'] as String
           : json['game_id'] as String,
+      names: _names(json['names']),
       version: (json['version'] as num?)?.toInt() ?? 0,
       ownerUid: (json['owner_uid'] as String?) ?? '',
       publishedAt: published is String ? DateTime.tryParse(published) : null,

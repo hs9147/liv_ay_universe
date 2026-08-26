@@ -10,12 +10,14 @@ import 'support/app.dart';
 /// [embedded]는 Unity as a Library가 이 빌드에 들어 있는지다 — 실행 버튼이 있고
 /// 없고가 여기서 갈린다. 기본값이 false인 이유는 검사 환경에 Unity가 없기 때문이고,
 /// 화면의 기본값이 false인 이유와 같다.
-Widget _screen(List<PublicGame> games, {bool embedded = false}) => ProviderScope(
+Widget _screen(List<PublicGame> games,
+        {bool embedded = false, Locale locale = const Locale('ko')}) =>
+    ProviderScope(
       overrides: [
         publicGamesProvider.overrideWith((ref) async => games),
         gameHostAvailableProvider.overrideWith((ref) async => embedded),
       ],
-      child: testApp(Scaffold(body: GamesScreen())),
+      child: testApp(Scaffold(body: GamesScreen()), locale: locale),
     );
 
 void main() {
@@ -87,7 +89,7 @@ void main() {
     });
 
     expect(game.gameId, 'bg_1a2b');
-    expect(game.name, '우물고누');
+    expect(game.nameFor('ko'), '우물고누');
     expect(game.version, 3);
     expect(game.publishedAt, DateTime.utc(2026, 8, 12));
     expect(game.rating.count, 7);
@@ -123,7 +125,7 @@ void main() {
 
   test('이름이 비어 있어도 목록에서 사라지지 않는다', () {
     final game = PublicGame.fromJson(const {'game_id': 'bg_1a2b', 'name': '  ', 'version': 1});
-    expect(game.name, 'bg_1a2b');
+    expect(game.nameFor('ko'), 'bg_1a2b');
   });
 
   test('한 번도 안 매긴 게임은 mine이 null이다 — 0이 아니다', () {
@@ -186,4 +188,104 @@ void main() {
 
     expect(find.text('평가'), findsOneWidget);
   });
+
+  // ---------------------------------------------------------------
+  // 제목의 언어 — 목록 줄이 앱 언어를 따르는가
+  //
+  // 실측(2026-08-27, 에뮬레이터): 영어 UI에서 목록이 `틱택토 / v1 · no ratings`로
+  // 떴다. 부제는 번역되는데 제목만 한국어였다 — 서버가 작가의 작업실 라벨(번역 없는
+  // 단일 문자열)을 내보내고 있었기 때문이다. 계약의 metadata.name은 처음부터
+  // 로케일 맵이었다.
+  // ---------------------------------------------------------------
+
+  test('요청한 언어의 이름을 고른다', () {
+    final game = PublicGame.fromJson(const {
+      'game_id': 'bg_1',
+      'name': '틱택토',
+      'names': {'ko': '틱택토', 'en': 'Tic-tac-toe'},
+      'version': 1,
+    });
+
+    expect(game.nameFor('en'), 'Tic-tac-toe');
+    expect(game.nameFor('ko'), '틱택토');
+  });
+
+  test('없는 언어는 ko로 떨어진다 — 서버 _localized와 같은 순서', () {
+    final game = PublicGame.fromJson(const {
+      'game_id': 'bg_1',
+      'name': '틱택토',
+      'names': {'ko': '틱택토', 'en': 'Tic-tac-toe'},
+      'version': 1,
+    });
+
+    // 앱은 ja·zh도 지원하지만 예시 정의들은 ko/en만 싣는다.
+    expect(game.nameFor('ja'), '틱택토');
+  });
+
+  test('ko도 없으면 있는 것 중 하나를 쓴다 — 제목 없는 줄을 그리지 않는다', () {
+    final game = PublicGame.fromJson(const {
+      'game_id': 'bg_1',
+      'name': 'workspace',
+      'names': {'en': 'Tic-tac-toe'},
+      'version': 1,
+    });
+
+    expect(game.nameFor('ja'), 'Tic-tac-toe');
+  });
+
+  test('맵이 비면 작업실 라벨로 떨어진다 — 옛 형식을 주는 서버', () {
+    final game = PublicGame.fromJson(const {
+      'game_id': 'bg_1',
+      'name': '틱택토',
+      'version': 1,
+    });
+
+    expect(game.nameFor('en'), '틱택토');
+  });
+
+  test('빈 문자열은 있는 것으로 치지 않는다', () {
+    final game = PublicGame.fromJson(const {
+      'game_id': 'bg_1',
+      'name': '틱택토',
+      'names': {'en': '   ', 'ko': '틱택토'},
+      'version': 1,
+    });
+
+    expect(game.nameFor('en'), '틱택토');
+  });
+
+  testWidgets('영어 UI에서 목록 제목이 영어로 뜬다', (tester) async {
+    await tester.pumpWidget(_screen(
+      const [
+        PublicGame(
+          gameId: 'bg_1',
+          name: '틱택토',
+          names: {'ko': '틱택토', 'en': 'Tic-tac-toe'},
+          version: 1,
+        )
+      ],
+      locale: const Locale('en'),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tic-tac-toe'), findsOneWidget);
+    expect(find.text('틱택토'), findsNothing);
+  });
+
+  testWidgets('한국어 UI에서는 한국어 제목이 뜬다', (tester) async {
+    await tester.pumpWidget(_screen(const [
+      PublicGame(
+        gameId: 'bg_1',
+        name: 'workspace label',
+        names: {'ko': '틱택토', 'en': 'Tic-tac-toe'},
+        version: 1,
+      )
+    ]));
+    await tester.pumpAndSettle();
+
+    expect(find.text('틱택토'), findsOneWidget);
+    // 작업실 라벨은 어느 언어에서도 화면에 나오지 않는다.
+    expect(find.text('workspace label'), findsNothing);
+  });
+
 }
