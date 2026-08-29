@@ -38,13 +38,15 @@ test/
 ## 개발 시작
 
 ```bash
-flutter create .               # ① 플랫폼 폴더 생성 — 저장소에 android/ios/web이 없어 지금은 빌드 대상이 없다
-flutter pub get                # ② firebase_crashlytics 포함 의존성 해석 (버전 미검증 — 아래 주의)
-flutterfire configure          # ③ firebase_options.dart 생성 (frontend와 동일 Firebase 프로젝트)
-# 이후 main.dart의 Firebase.initializeApp에 DefaultFirebaseOptions.currentPlatform 지정
+flutter pub get
 flutter test
 flutter run --dart-define-from-file=.env
 ```
+
+> **`flutter create .`를 돌리지 말 것.** 초기 세팅(플랫폼 폴더 생성 · `flutterfire
+> configure`)은 2026-08 로컬 세션에서 끝났고 `android/`·`ios/`·`lib/firebase_options.dart`가
+> 저장소에 있다. 지금 다시 돌리면 손으로 고친 매니페스트(딥링크 `<queries>` 등)를
+> 덮어쓴다.
 
 ### 서버 주소는 `.env`가 준다
 
@@ -59,10 +61,6 @@ flutter run --dart-define-from-file=.env
 flutter run   --dart-define-from-file=.env
 flutter build apk --debug --dart-define-from-file=.env
 ```
-
-> **①·③은 이미 끝났다** — `android/`·`ios/`와 `firebase_options.dart`가 저장소에 있다(2026-08 로컬 세션).
-> 지금 `flutter create .`를 다시 돌리면 기존 파일을 덮어쓸 수 있으니 **돌리지 말 것.**
-> 새 체크아웃에서는 `flutter pub get` → `flutter test`부터 하면 된다.
 
 ## 미결 (착수 게이트)
 
