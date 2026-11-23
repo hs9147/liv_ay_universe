@@ -43,7 +43,7 @@ void main() {
           'now_world': '2026-11-25T03:12:00',
         },
         'places': [
-          {'name': '여의도공원', 'description': '넓은 공원', 'location': '서울'},
+          {'name': '여의도공원', 'description': '넓은 공원', 'location': {'label': '서울 여의도공원', 'lat': 37.52, 'lon': 126.92, 'resolved': '여의도공원, 서울'}},
           {'name': '편의점', 'description': ''},
         ],
         'links': [
@@ -67,7 +67,7 @@ void main() {
       expect(w.clock!.nowWorld, '2026-11-25T03:12:00');
       expect(w.clock!.calendar, 'gregorian');
       expect(w.places, hasLength(2));
-      expect(w.places[0].location, '서울');
+      expect(w.places[0].location, '여의도공원, 서울');
       expect(w.places[1].location, isNull);
       final l = w.links.single;
       expect(l.oneWay, isTrue);

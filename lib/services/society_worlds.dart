@@ -51,8 +51,15 @@ class WorldPlace {
   factory WorldPlace.fromJson(Map<String, dynamic> json) => WorldPlace(
     name: (json['name'] as String?) ?? '',
     description: (json['description'] as String?) ?? '',
-    location: json['location'] as String?,
+    location: _locationLabel(json['location']),
   );
+
+  /// society는 `{label, lat, lon, resolved?}`로 준다. 문자열이 와도 읽는다.
+  static String? _locationLabel(Object? v) {
+    if (v is String) return v;
+    if (v is Map) return (v['resolved'] ?? v['label']) as String?;
+    return null;
+  }
 }
 
 /// 공전(설계 초안 §3.2). 시간은 전부 기준(현실) 시계의 시간 단위다.
