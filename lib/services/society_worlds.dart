@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// society(페르소나 세계) 읽기 API 루트. 빌드 시 주입한다:
@@ -160,13 +161,16 @@ class SocietyWorld {
   }
 }
 
-/// 세계 목록. [ApiClient]를 쓰지 않는다 — 그것은 Firebase ID 토큰을 붙이는데,
-/// society는 우리 백엔드가 아니고 읽기에 인증이 없다. 토큰을 남의 서버에 보낼
-/// 이유가 없다.
+/// 세계 목록. [ApiClient]를 쓰지 않는다 — 그것은 우리 백엔드용 재시도·갱신 규칙을
+/// 함께 붙인다. 공개 주소의 society는 허용된 계정만 읽게 하므로 Firebase ID 토큰만
+/// 따로 싣는다.
 final worldsProvider = FutureProvider<List<SocietyWorld>>((ref) async {
+  final user = FirebaseAuth.instance.currentUser;
+  final token = user == null ? null : await user.getIdToken();
   final dio = Dio(
     BaseOptions(
       baseUrl: ref.read(societyBaseUrlProvider),
+      headers: token == null ? null : {'Authorization': 'Bearer $token'},
       connectTimeout: const Duration(seconds: 15),
       receiveTimeout: const Duration(seconds: 30),
     ),
