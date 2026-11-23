@@ -148,6 +148,28 @@ class AppLocalizations {
   String get background => _t('background');
   String get derivative => _t('derivative');
 
+  // community — 세계 (society)
+  String get worldsTitle => _t('worldsTitle');
+  String get noWorlds => _t('noWorlds');
+  String get worldPlaces => _t('worldPlaces');
+  String get worldLinks => _t('worldLinks');
+  String worldNow(Object now) => _f('worldNow', {'now': now});
+  /// 모르는 모드는 서버 값 그대로 — 새 모드가 생겨도 키 이름이 화면에 뜨지 않는다.
+  String clockMode(String mode) => _l['ko']!.containsKey('clockMode_$mode')
+      ? _t('clockMode_$mode')
+      : mode;
+  String get linkOpen => _t('linkOpen');
+  String get linkClosed => _t('linkClosed');
+  String get linkAlwaysOpen => _t('linkAlwaysOpen');
+  String linkOpensIn(Object time) => _f('linkOpensIn', {'time': time});
+  String linkClosesIn(Object time) => _f('linkClosesIn', {'time': time});
+  String get linkMovement => _t('linkMovement');
+  String get linkMessaging => _t('linkMessaging');
+  String get linkHold => _t('linkHold');
+  String durDaysHours(int d, int h) => _f('durDaysHours', {'d': d, 'h': h});
+  String durHoursMinutes(int h, int m) => _f('durHoursMinutes', {'h': h, 'm': m});
+  String durMinutes(int m) => _f('durMinutes', {'m': m});
+
   // 덧글
   String get comments => _t('comments');
   String get noComments => _t('noComments');
@@ -300,6 +322,28 @@ const Map<String, Map<String, String>> _l = {
     'background': '배경',
     'derivative': '2차 창작',
 
+    // community — 세계 (society)
+    'worldsTitle': '세계',
+    'noWorlds': '아직 세계가 없습니다.',
+    'worldPlaces': '장소',
+    'worldLinks': '연결',
+    'worldNow': '지금 {now}',
+    'clockMode_real': '실시간',
+    'clockMode_scaled': '배속',
+    'clockMode_paused': '멈춤',
+    'clockMode_manual': '수동',
+    'linkOpen': '열림',
+    'linkClosed': '닫힘',
+    'linkAlwaysOpen': '늘 열림',
+    'linkOpensIn': '{time} 후 열림',
+    'linkClosesIn': '{time} 후 닫힘',
+    'linkMovement': '이동',
+    'linkMessaging': '연락',
+    'linkHold': '닫힌 동안 연락 보류',
+    'durDaysHours': '{d}일 {h}시간',
+    'durHoursMinutes': '{h}시간 {m}분',
+    'durMinutes': '{m}분',
+
     // 덧글
     'comments': '덧글',
     'noComments': '아직 덧글이 없습니다.',
@@ -444,6 +488,28 @@ const Map<String, Map<String, String>> _l = {
     'era': 'Era',
     'background': 'Setting',
     'derivative': 'Fan work',
+
+    // community — 세계 (society)
+    'worldsTitle': 'Worlds',
+    'noWorlds': 'No worlds yet.',
+    'worldPlaces': 'Places',
+    'worldLinks': 'Links',
+    'worldNow': 'now {now}',
+    'clockMode_real': 'Real time',
+    'clockMode_scaled': 'Scaled',
+    'clockMode_paused': 'Paused',
+    'clockMode_manual': 'Manual',
+    'linkOpen': 'Open',
+    'linkClosed': 'Closed',
+    'linkAlwaysOpen': 'Always open',
+    'linkOpensIn': 'opens in {time}',
+    'linkClosesIn': 'closes in {time}',
+    'linkMovement': 'Travel',
+    'linkMessaging': 'Messaging',
+    'linkHold': 'Holds messages while closed',
+    'durDaysHours': '{d}d {h}h',
+    'durHoursMinutes': '{h}h {m}m',
+    'durMinutes': '{m}m',
 
     // 덧글
     'comments': 'Comments',
@@ -590,6 +656,28 @@ const Map<String, Map<String, String>> _l = {
     'background': '背景',
     'derivative': '二次創作',
 
+    // community — 세계 (society)
+    'worldsTitle': '世界',
+    'noWorlds': '世界はまだありません。',
+    'worldPlaces': '場所',
+    'worldLinks': 'つながり',
+    'worldNow': '現在 {now}',
+    'clockMode_real': 'リアルタイム',
+    'clockMode_scaled': '倍速',
+    'clockMode_paused': '停止中',
+    'clockMode_manual': '手動',
+    'linkOpen': '開通中',
+    'linkClosed': '閉鎖中',
+    'linkAlwaysOpen': '常時開通',
+    'linkOpensIn': '{time}後に開く',
+    'linkClosesIn': '{time}後に閉じる',
+    'linkMovement': '移動',
+    'linkMessaging': '連絡',
+    'linkHold': '閉鎖中の連絡は保留',
+    'durDaysHours': '{d}日{h}時間',
+    'durHoursMinutes': '{h}時間{m}分',
+    'durMinutes': '{m}分',
+
     // 덧글
     'comments': 'コメント',
     'noComments': 'まだコメントはありません。',
@@ -734,6 +822,28 @@ const Map<String, Map<String, String>> _l = {
     'era': '时代',
     'background': '背景',
     'derivative': '二次创作',
+
+    // community — 세계 (society)
+    'worldsTitle': '世界',
+    'noWorlds': '还没有世界。',
+    'worldPlaces': '地点',
+    'worldLinks': '连接',
+    'worldNow': '当前 {now}',
+    'clockMode_real': '实时',
+    'clockMode_scaled': '倍速',
+    'clockMode_paused': '暂停',
+    'clockMode_manual': '手动',
+    'linkOpen': '开启',
+    'linkClosed': '关闭',
+    'linkAlwaysOpen': '常开',
+    'linkOpensIn': '{time}后开启',
+    'linkClosesIn': '{time}后关闭',
+    'linkMovement': '移动',
+    'linkMessaging': '联络',
+    'linkHold': '关闭期间联络暂存',
+    'durDaysHours': '{d}天{h}小时',
+    'durHoursMinutes': '{h}小时{m}分钟',
+    'durMinutes': '{m}分钟',
 
     // 덧글
     'comments': '评论',

@@ -9,7 +9,7 @@
 | **books** | 전자책 · 웹툰 · 코믹스 | **실장** (전자책·웹툰) |
 | **reels** | 애니화 · 실사화 | **실장** (목록·재생) |
 | **games** | 보드게임 · 월드 · VN 세 갈래 | **보드게임 실장** (목록·규칙·실행) · VN은 딥링크로 frontend · 월드는 별도 앱 |
-| **community** | 작가 페이지 · 작품 페이지 | 상시 |
+| **community** | 작가 페이지 · 작품 페이지 · 세계(society, `SOCIETY_URL`이 있을 때만) | 상시 |
 | **shop** | 굿즈 판매 · 경매 | 2 |
 
 ## 아키텍처 확정 사항
@@ -50,7 +50,7 @@ flutter run --dart-define-from-file=.env
 
 ### 서버 주소는 `.env`가 준다
 
-`lib/services/public_games.dart`·`vn_link.dart`가 읽는 값은 **컴파일 시점에** 박히는
+`lib/services/public_games.dart`·`vn_link.dart`·`society_worlds.dart`가 읽는 값은 **컴파일 시점에** 박히는
 `String.fromEnvironment`다. 빼고 빌드하면 앱은 뜨지만 목록이 "불러오지 못했습니다"가
 되고 VN 플레이가 막다른 길이 된다 — 실행 중에 고칠 방법이 없다.
 
