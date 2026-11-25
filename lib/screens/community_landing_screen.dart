@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/community.dart';
-import '../services/society_worlds.dart';
+import '../services/orrery_worlds.dart';
 import 'community_work_tile.dart';
 import 'worlds_screen.dart';
 
@@ -21,8 +21,8 @@ class CommunityScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final works = ref.watch(browseWorksProvider);
-    // society 주소가 없는 빌드에는 세계로 가는 입구 자체가 없다.
-    final hasWorlds = ref.watch(societyBaseUrlProvider).isNotEmpty;
+    // orrery 주소가 없는 빌드에는 세계로 가는 입구 자체가 없다.
+    final hasWorlds = ref.watch(orreryBaseUrlProvider).isNotEmpty;
 
     final list = works.when(
       loading: () => const Center(child: CircularProgressIndicator()),

@@ -5,25 +5,25 @@ import 'package:liv_ay_universe/l10n/app_localizations.dart';
 import 'package:liv_ay_universe/screens/community_landing_screen.dart';
 import 'package:liv_ay_universe/screens/worlds_screen.dart';
 import 'package:liv_ay_universe/services/community.dart';
-import 'package:liv_ay_universe/services/society_worlds.dart';
+import 'package:liv_ay_universe/services/orrery_worlds.dart';
 
 import 'support/app.dart';
 
-/// 세계 페이지 — society가 준 세계·시계·장소·연결을 그대로 그린다.
+/// 세계 페이지 — orrery가 준 세계·시계·장소·연결을 그대로 그린다.
 ///
 /// 못 박는 것: 계약대로 읽는다(시계·궤도가 null이어도), 열린 연결과 닫힌 연결을
-/// 다르게 말한다, society 주소가 없는 빌드에는 입구가 없다.
+/// 다르게 말한다, orrery 주소가 없는 빌드에는 입구가 없다.
 
-Widget _worlds(List<SocietyWorld> worlds) => ProviderScope(
+Widget _worlds(List<OrreryWorld> worlds) => ProviderScope(
   overrides: [worldsProvider.overrideWith((ref) async => worlds)],
   child: testApp(const WorldsScreen()),
 );
 
-Widget _community(String societyUrl) => ProviderScope(
+Widget _community(String orreryUrl) => ProviderScope(
   overrides: [
     browseWorksProvider.overrideWith((ref) async => const <CommunityWork>[]),
-    societyBaseUrlProvider.overrideWithValue(societyUrl),
-    worldsProvider.overrideWith((ref) async => const <SocietyWorld>[]),
+    orreryBaseUrlProvider.overrideWithValue(orreryUrl),
+    worldsProvider.overrideWith((ref) async => const <OrreryWorld>[]),
   ],
   child: testApp(const Scaffold(body: CommunityScreen())),
 );
@@ -31,7 +31,7 @@ Widget _community(String societyUrl) => ProviderScope(
 void main() {
   group('JSON', () {
     test('계약의 모든 필드를 읽는다', () {
-      final w = SocietyWorld.fromJson({
+      final w = OrreryWorld.fromJson({
         'name': 'main',
         'description': '현실과 이어진 세계',
         'clock': {
@@ -81,7 +81,7 @@ void main() {
     });
 
     test('시계·궤도·다음 변화가 null이어도 읽는다', () {
-      final w = SocietyWorld.fromJson({
+      final w = OrreryWorld.fromJson({
         'name': 'dreamland',
         'description': '',
         'clock': null,
@@ -124,7 +124,7 @@ void main() {
   testWidgets('세계의 설명·시계·장소·연결을 그린다', (tester) async {
     await tester.pumpWidget(
       _worlds([
-        const SocietyWorld(
+        const OrreryWorld(
           name: 'main',
           description: '현실과 이어진 세계',
           clock: WorldClock(
@@ -147,7 +147,7 @@ void main() {
     final soon = DateTime.now().add(const Duration(hours: 2, minutes: 10));
     await tester.pumpWidget(
       _worlds([
-        SocietyWorld(
+        OrreryWorld(
           name: 'main',
           links: [
             WorldLink(
@@ -170,7 +170,7 @@ void main() {
             const WorldLink(from: 'main', to: 'garden', open: true),
           ],
         ),
-        const SocietyWorld(name: 'dreamland'),
+        const OrreryWorld(name: 'dreamland'),
       ]),
     );
     await tester.pumpAndSettle();
@@ -197,7 +197,7 @@ void main() {
       ProviderScope(
         overrides: [
           worldsProvider.overrideWith(
-            (ref) => Future<List<SocietyWorld>>.error(Exception('네트워크')),
+            (ref) => Future<List<OrreryWorld>>.error(Exception('네트워크')),
           ),
         ],
         child: testApp(const WorldsScreen()),
@@ -209,15 +209,15 @@ void main() {
     expect(find.text('다시 시도'), findsOneWidget);
   });
 
-  testWidgets('society 주소가 없으면 커뮤니티 탭에 입구가 없다', (tester) async {
+  testWidgets('orrery 주소가 없으면 커뮤니티 탭에 입구가 없다', (tester) async {
     await tester.pumpWidget(_community(''));
     await tester.pumpAndSettle();
 
     expect(find.text('세계'), findsNothing);
   });
 
-  testWidgets('society 주소가 있으면 입구를 눌러 세계 페이지로 간다', (tester) async {
-    await tester.pumpWidget(_community('http://society.test'));
+  testWidgets('orrery 주소가 있으면 입구를 눌러 세계 페이지로 간다', (tester) async {
+    await tester.pumpWidget(_community('http://orrery.test'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('세계'));

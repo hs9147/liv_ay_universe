@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_localizations.dart';
-import '../services/society_worlds.dart';
+import '../services/orrery_worlds.dart';
 
-/// 세계 페이지 — society의 세계·궤도·지금 열린 연결 (첫 세계 리모델 초안 §6 #8).
+/// 세계 페이지 — orrery의 세계·궤도·지금 열린 연결 (첫 세계 리모델 초안 §6 #8).
 ///
 /// **서버가 준 것만 그린다.** `main`은 현실과 이어진 세계지만, 여기서 그 사실을
 /// 덧붙이거나 다른 출처를 섞지 않는다. 열림·다음 변화 시각도 서버가 계산한 값이다.
@@ -103,7 +103,7 @@ String _rate(double r) =>
 class _WorldCard extends StatelessWidget {
   const _WorldCard({required this.world});
 
-  final SocietyWorld world;
+  final OrreryWorld world;
 
   @override
   Widget build(BuildContext context) {
@@ -220,7 +220,7 @@ class _LinkTile extends StatelessWidget {
 class _OrbitView extends StatelessWidget {
   const _OrbitView({required this.worlds});
 
-  final List<SocietyWorld> worlds;
+  final List<OrreryWorld> worlds;
 
   @override
   Widget build(BuildContext context) {
@@ -248,7 +248,7 @@ class _OrbitPainter extends CustomPainter {
     required this.label,
   });
 
-  final List<SocietyWorld> worlds;
+  final List<OrreryWorld> worlds;
   final Color open;
   final Color closed;
   final Color node;

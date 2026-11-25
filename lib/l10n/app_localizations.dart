@@ -148,7 +148,7 @@ class AppLocalizations {
   String get background => _t('background');
   String get derivative => _t('derivative');
 
-  // community — 세계 (society)
+  // community — 세계 (orrery)
   String get worldsTitle => _t('worldsTitle');
   String get noWorlds => _t('noWorlds');
   String get worldPlaces => _t('worldPlaces');
@@ -322,7 +322,7 @@ const Map<String, Map<String, String>> _l = {
     'background': '배경',
     'derivative': '2차 창작',
 
-    // community — 세계 (society)
+    // community — 세계 (orrery)
     'worldsTitle': '세계',
     'noWorlds': '아직 세계가 없습니다.',
     'worldPlaces': '장소',
@@ -489,7 +489,7 @@ const Map<String, Map<String, String>> _l = {
     'background': 'Setting',
     'derivative': 'Fan work',
 
-    // community — 세계 (society)
+    // community — 세계 (orrery)
     'worldsTitle': 'Worlds',
     'noWorlds': 'No worlds yet.',
     'worldPlaces': 'Places',
@@ -656,7 +656,7 @@ const Map<String, Map<String, String>> _l = {
     'background': '背景',
     'derivative': '二次創作',
 
-    // community — 세계 (society)
+    // community — 세계 (orrery)
     'worldsTitle': '世界',
     'noWorlds': '世界はまだありません。',
     'worldPlaces': '場所',
@@ -823,7 +823,7 @@ const Map<String, Map<String, String>> _l = {
     'background': '背景',
     'derivative': '二次创作',
 
-    // community — 세계 (society)
+    // community — 세계 (orrery)
     'worldsTitle': '世界',
     'noWorlds': '还没有世界。',
     'worldPlaces': '地点',
